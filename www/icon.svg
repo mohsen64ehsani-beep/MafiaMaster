@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#292019"/><stop offset="1" stop-color="#080706"/></linearGradient><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0b0"/><stop offset=".45" stop-color="#d5a64c"/><stop offset="1" stop-color="#754714"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#g)"/><rect x="18" y="18" width="476" height="476" rx="96" fill="none" stroke="url(#gold)" stroke-width="12"/><rect x="34" y="34" width="444" height="444" rx="82" fill="none" stroke="#8d682f" stroke-width="2"/>
+<path d="M256 83C225 131 166 171 166 232c0 49 37 81 79 66l-39 77h100l-39-77c42 15 79-17 79-66 0-61-59-101-90-149z" fill="url(#gold)" stroke="#fff0b0" stroke-width="5"/>
+<path d="M256 375v34" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/><path d="M188 416h136" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+<text x="256" y="458" fill="#f3d58c" font-family="Georgia,serif" font-size="38" font-weight="bold" letter-spacing="8" text-anchor="middle">MM</text>
+</svg>
