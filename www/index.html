@@ -688,7 +688,13 @@ function renderGameStats(){
 }
 function renderGameHistory(){
  const el=$('#gameHistory');if(!el)return;
- el.innerHTML=gameEvents.length?gameEvents.map(e=>'<div class="history-line"><span class="muted">'+e.time+'</span> · '+esc(e.message)+'</div>').join(''):'<div class="muted">هنوز رویدادی ثبت نشده است.</div>';
+ const events=gameEvents.map(e=>'<div class="history-line"><span class="muted">'+e.time+'</span> · '+esc(e.message)+'</div>');
+ const votes=voteHistory.map((v,i)=>{
+  const summary=Object.entries(v.tally).map(([target,count])=>esc(players[+target]||'بازیکن')+' ('+fa(count)+')').join('، ');
+  const result=v.tie?'نتیجه: تساوی':v.eliminated!==null?'حذف: '+esc(players[v.eliminated]):'بدون حذف';
+  return '<div class="history-line"><strong>رأی‌گیری '+fa(i+1)+'</strong> · '+summary+' · '+result+'</div>';
+ });
+ el.innerHTML=events.concat(votes).join('')||'<div class="muted">هنوز رویدادی ثبت نشده است.</div>';
 }
 $('#playerCount').addEventListener('change',()=>{let n=parseInt($('#playerCount').value,10);if(n!==countRoles())toast('برای شروع، تعداد کارت‌ها را هم به همین تعداد تنظیم کن.')});
 
