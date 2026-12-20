@@ -469,7 +469,6 @@ $('#revealBtn').onclick=()=>{
  }
 };
 function startGame(){
- unlockAudio();
  phase='night';round=1;dead=new Set();statuses={};speakerIndex=0;talkDuration=Math.max(5,+$('#talkSeconds')?.value||40);remaining=talkDuration;nightIndex=-1;
  $('#gameModeLabel').textContent='گرداننده دستی';
  buildSpeakerOptions();renderGame();renderNight();show('gameScreen');
@@ -499,7 +498,7 @@ function renderGame(){
 }
 function formatTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
-function startTimer(){unlockAudio();if(timerId)return;timerId=setInterval(()=>{remaining=Math.max(0,remaining-1);$('#timer').textContent=formatTime(remaining);$('#timer').classList.toggle('warning',remaining<=10);if(remaining<=10&&remaining>0){playAlert(remaining===10?880:660,remaining===10?180:95)}if(remaining===0){stopTimer();playAlert(1040,520);toast('زمان صحبت به پایان رسید.')}},1000)}
+function startTimer(){if(timerId)return;timerId=setInterval(()=>{remaining=Math.max(0,remaining-1);$('#timer').textContent=formatTime(remaining);$('#timer').classList.toggle('warning',remaining<=10);if(remaining===0){stopTimer();toast('زمان صحبت به پایان رسید.')}},1000)}
 function setSpeaker(i){stopTimer();speakerIndex=i;remaining=Math.max(5,+$('#talkSeconds').value||40);$('#speakerSelect').value=String(i);$('#activeSpeaker').textContent='نوبت صحبت: '+players[i];$('#timer').textContent=formatTime(remaining);$('#timer').classList.remove('warning')}
 $('#timerStart').onclick=startTimer;$('#timerPause').onclick=stopTimer;
 
@@ -508,16 +507,6 @@ $('#resetTimer').onclick=$('#timerReset').onclick;
 $('#talkSeconds').onchange=()=>{talkDuration=Math.max(5,+$('#talkSeconds').value||40);$('#timerReset').click()};
 $('#speakerSelect').onchange=()=>setSpeaker(+$('#speakerSelect').value);
 $('#nextSpeaker').onclick=()=>{let i=speakerIndex;do{i=(i+1)%players.length}while(dead.has(i)&&i!==speakerIndex);setSpeaker(i)};
-function unlockAudio(){
- try{
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(AC){if(!audioContext)audioContext=new AC();if(audioContext.state==='suspended')audioContext.resume();
-   const osc=audioContext.createOscillator(),gain=audioContext.createGain();gain.gain.value=0.0001;osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+0.025);
-  }}catch(e){console.warn('Audio unlock:',e)}
-}
-function playAlert(freq=760,duration=130){
- try{unlockAudio();if(!audioContext)return;const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(0.0001,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(0.16,audioContext.currentTime+0.012);gain.gain.exponentialRampToValueAtTime(0.0001,audioContext.currentTime+duration/1000);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+duration/1000+0.02)}catch(e){console.warn('Alert sound:',e)}
-}
 function renderNight(){
  let list=nightRoles();
  $('#nightProgress').textContent=fa(Math.max(0,Math.min(nightIndex+1,list.length)))+' / '+fa(list.length);
