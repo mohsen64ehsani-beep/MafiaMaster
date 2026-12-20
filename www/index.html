@@ -559,7 +559,7 @@ function openLibrary(){
  const close=()=>$('#modalHost').innerHTML='';$('#closeModal').onclick=close;$('#modalBack').onclick=e=>{if(e.target.id==='modalBack')close()};
  let list=$('#libraryItems');if(!customLibrary.length){list.innerHTML='<div class="notice">هنوز کارتی در کتابخانه ذخیره نشده است.</div>';return}
  list.innerHTML=customLibrary.map(r=>`<div class="role-row" style="margin:8px 0"><div class="role-meta"><div class="role-icon">${esc(r.icon)}</div><div><div class="role-name">${esc(r.name)}</div><div class="role-sub">${esc(r.team)}</div></div></div><button class="btn small primary" data-use="${r.id}">افزودن به بازی</button></div>`).join('');
- $$('[data-use]').forEach(b=>b.onclick=()=>{let r=customLibrary.find(x=>x.id===b.dataset.use);currentRoles.push({...r,id:'c'+Math.random().toString(36).slice(2,8),custom:true});close();refreshCounts();renderRoles();toast('کارت از کتابخانه به بازی اضافه شد.')});
+ $$('[data-use]').forEach(b=>b.onclick=()=>{let r=customLibrary.find(x=>x.id===b.dataset.use);const copySource={...r,sourceScenario:selectedScenario};currentRoles.push({...copySource,id:'c'+Math.random().toString(36).slice(2,8),libraryId:libraryIdFor(copySource),custom:true});close();refreshCounts();renderRoles();toast('کارت از کتابخانه به بازی اضافه شد.')});
 }
 function saveAll(){
  let data={scenario:selectedScenario,roles:currentRoles,playerCount:countRoles()};
