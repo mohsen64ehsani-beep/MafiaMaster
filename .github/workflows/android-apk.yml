@@ -5,6 +5,7 @@ on:
     branches: [android-app]
     paths:
       - 'www/**'
+      - 'resources/android/**'
       - 'package.json'
       - 'capacitor.config.json'
       - '.github/workflows/android-apk.yml'
@@ -55,7 +56,7 @@ jobs:
           import re
           html = Path("www/index.html").read_text()
           scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
-          Path("/tmp/mafia-inline.js").write_text("\\n".join(scripts))
+          Path("/tmp/mafia-inline.js").write_text("\n".join(scripts))
           PY
           node --check /tmp/mafia-inline.js
       - name: Ensure launcher icon is registered
