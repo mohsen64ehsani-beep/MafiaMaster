@@ -413,7 +413,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#47351b55,transparent 42%),r
     <div class="section-head"><h3>اخراجی‌ها</h3><span class="phase" id="deadRosterCount">۰ نفر</span></div>
     <div id="deadRoster" class="person-list"></div>
    </div>
-   <div class="panel" id="votingPanel"><div class="panel-title"><h3>رأی‌گیری مرحله‌ای</h3><span class="phase" id="voteCount">۰ رأی ثبت‌شده</span></div><p class="muted">رأی هر بازیکن را جداگانه ثبت کن؛ در پایان، نتیجه و تساوی به‌صورت خودکار بررسی می‌شود.</p><div class="vote-picker"><div><div class="vote-step">۱. رأی‌دهنده را لمس کن</div><div id="voteVoters" class="vote-people"></div></div><div><div class="vote-step">۲. فردی که به او رأی می‌دهد را لمس کن</div><div id="voteTargets" class="vote-people"></div></div></div><div class="row"><span class="phase" id="voteSelection">ابتدا رأی‌دهنده و سپس هدف را انتخاب کن</span><button class="btn primary" id="castVote" disabled>ثبت رأی</button><button class="btn soft" id="clearVotes">پاک‌کردن رأی‌ها</button><button class="btn danger" id="finalizeVote">اعلام نتیجه و ثبت حذف</button></div><div id="voteTally"></div></div>
+   <div class="panel" id="votingPanel"><div class="panel-title"><h3>رأی‌گیری مرحله‌ای</h3><span class="phase" id="voteCount">۰ رأی ثبت‌شده</span></div><p class="muted">گرداننده رأی‌های اعلام‌شده را مستقیماً با شمارنده‌های + و − ثبت می‌کند؛ بازیکنان با گوشی رأی نمی‌دهند.</p><div class="vote-step">تعداد رأی هر نامزد را وارد کن</div><div id="voteVoters"></div><div id="voteTargets" class="vote-people" style="display:block"></div><div class="row"><span class="phase" id="voteSelection">گرداننده تعداد رأی هر نامزد را ثبت می‌کند.</span><button class="btn soft" id="clearVotes">پاک‌کردن شمارنده‌ها</button><button class="btn danger" id="finalizeVote">اعلام نتیجه مرحله</button></div><div id="voteTally"></div></div>
    <div class="panel" id="nightActionPanel"><div class="panel-title"><h3>اقدام و استعلام محرمانه شب</h3><span class="phase" id="abilityCounter">۰ / ۰</span></div><p class="muted">این بخش فقط برای گرداننده است. بازیکن هدف را انتخاب کن؛ نتیجه واقعی و اثر اقدام روی صفحه گرداننده نمایش داده می‌شود.</p><div class="field"><label for="abilityRole">نقش اقدام‌کننده</label><select id="abilityRole"></select></div><div class="field"><label for="abilityTarget">بازیکن هدف</label><select id="abilityTarget"></select></div><div class="row"><button class="btn primary" id="resolveAbility">ثبت اقدام و نمایش نتیجه</button><button class="btn soft" id="resetAbility">بازنشانی مصرف نقش</button></div><div id="abilityResult" class="notice">برای ثبت اقدام شبانه، نقش و هدف را انتخاب کن.</div><div id="abilityLog" class="person-list"></div></div>
    <div class="panel" id="gameStatsPanel"><div class="panel-title"><h3>آمار زنده بازی</h3><span class="pill" id="statsRound">روز/شب ۱</span></div><div class="stats"><div class="stat"><strong id="aliveStat">۰</strong><span>بازیکن زنده</span></div><div class="stat"><strong id="deadStat">۰</strong><span>حذف‌شده</span></div><div class="stat"><strong id="voteStat">۰</strong><span>رأی ثبت‌شده</span></div></div></div>
   </div>
@@ -610,7 +610,7 @@ function loadSaved(){
  try{customLibrary=JSON.parse(localStorage.getItem('mm_library')||'[]')}catch(e){customLibrary=[]}
  seedRoleLibrary();
  try{let d=JSON.parse(localStorage.getItem('mm_saved_setup')||'null');if(d&&presets[d.scenario]){
-  selectedScenario=d.scenario;currentRoles=(d.roles||buildSuggestedRoles(d.scenario,d.playerCount||presets[d.scenario].minPlayers)).map(r=>({...r,libraryId:r.libraryId||libraryIdFor(r)}));
+  selectedScenario=d.scenario;const savedCount=Number(d.playerCount)||presets[d.scenario].minPlayers;const savedRoles=(d.roles||buildSuggestedRoles(d.scenario,savedCount));const savedSum=savedRoles.reduce((sum,r)=>sum+(Math.max(0,parseInt(r.qty,10)||0)),0);currentRoles=(savedSum===savedCount?savedRoles:buildSuggestedRoles(d.scenario,savedCount)).map(r=>({...r,libraryId:r.libraryId||libraryIdFor(r)}));
   $('#scenarioDesc').textContent=presets[d.scenario].desc;$('#playerCount').min=presets[d.scenario].minPlayers;$('#playerCount').value=d.playerCount||countRoles();
   $$('.scenario').forEach(b=>b.classList.toggle('active',b.dataset.s===selectedScenario));
  }else chooseScenario('classic')}catch(e){chooseScenario('classic')}
@@ -684,8 +684,8 @@ function buildSpeakerOptions(){
 }
 function abilityLimit(role){const n=role.name||'';if(['کارآگاه','دکتر','دکتر ویژه','ناتاشا','وکیل','کیمیا','افسونگر','دزد','پدرخوانده'].includes(n))return Infinity;if(n==='جان‌سخت')return 2;if(['مرد قوی','تک‌تیرانداز','روانشناس','قاضی','کابوی','بمبر','تروریست'].includes(n))return 1;return role.night?Infinity:0;}
 function abilityType(role){const n=role.name||'';if(n==='کارآگاه'||n==='جان‌سخت')return 'استعلام';if(['دکتر','دکتر ویژه','کشیش'].includes(n))return 'حمایت';if(['ناتاشا','کیمیا','افسونگر','خرابکار','روانی'].includes(n))return 'محدودسازی';if(['مرد قوی','تک‌تیرانداز','روانشناس','کابوی','بمبر','تروریست'].includes(n))return 'حمله';if(['پدرخوانده','مافیای ساده'].includes(n))return 'شلیک مافیا';return role.night?'اقدام شبانه':'بدون اقدام';}
-function renderAbilityPanel(){const rs=$('#abilityRole'),ts=$('#abilityTarget');if(!rs||!ts)return;const active=assigned.map((r,i)=>({...r,playerIndex:i})).filter(x=>!dead.has(x.playerIndex)&&x.night);rs.innerHTML=active.map(x=>'<option value="'+x.playerIndex+'">'+esc(x.name)+' · '+esc(players[x.playerIndex])+'</option>').join('');const allowDead=assigned[+rs.value]?.name==='جان‌سخت';ts.innerHTML=players.map((n,i)=>({n,i})).filter(x=>!dead.has(x.i)||(allowDead&&assigned[+rs.value]?.name==='جان‌سخت')).map(x=>'<option value="'+x.i+'">'+esc(x.n)+'</option>').join('');if(active.length){const idx=+rs.value,role=assigned[idx],lim=abilityLimit(role);$('#abilityCounter').textContent=fa(abilityUses[idx]||0)+' / '+(Number.isFinite(lim)?fa(lim):'هر شب');}else $('#abilityCounter').textContent='بدون اقدام فعال';$('#abilityLog').innerHTML=abilityLog.slice(0,8).map(x=>'<div class="person"><div><strong>'+esc(x.role)+'</strong><div class="person-sub">'+esc(x.text)+'</div></div><span class="phase">'+esc(x.when)+'</span></div>').join('');}
-$('#abilityRole').addEventListener('change',()=>{const i=+$('#abilityRole').value,r=assigned[i],lim=abilityLimit(r),allowDead=r?.name==='جان‌سخت';$('#abilityCounter').textContent=fa(abilityUses[i]||0)+' / '+(Number.isFinite(lim)?fa(lim):'هر شب');$('#abilityTarget').innerHTML=players.map((n,j)=>({n,i:j})).filter(x=>!dead.has(x.i)||allowDead).map(x=>'<option value="'+x.i+'">'+esc(x.n)+(dead.has(x.i)?' · اخراجی':'')+'</option>').join('');});
+function renderAbilityPanel(){const rs=$('#abilityRole'),ts=$('#abilityTarget');if(!rs||!ts)return;const previous=rs.value;const active=assigned.map((r,i)=>({...r,playerIndex:i})).filter(x=>!dead.has(x.playerIndex)&&String(x.night||'').trim()&&abilityType(x)!=='بدون اقدام');rs.innerHTML=active.map(x=>'<option value="'+x.playerIndex+'">'+esc(x.name)+' · '+esc(players[x.playerIndex])+'</option>').join('');if(active.some(x=>String(x.playerIndex)===previous))rs.value=previous;const role=assigned[Number(rs.value)],allowDead=role?.name==='جان‌سخت';ts.innerHTML=players.map((n,i)=>({n,i})).filter(x=>!dead.has(x.i)||(allowDead&&dead.has(x.i))).map(x=>'<option value="'+x.i+'">'+esc(x.n)+(dead.has(x.i)?' · اخراجی':'')+'</option>').join('');if(active.length&&role){const idx=Number(rs.value),lim=abilityLimit(role);$('#abilityCounter').textContent=fa(abilityUses[idx]||0)+' / '+(Number.isFinite(lim)?fa(lim):'هر شب');$('#resolveAbility').disabled=false;}else{$('#abilityCounter').textContent='بدون اقدام فعال';$('#resolveAbility').disabled=true;$('#abilityResult').textContent='در این ترکیب نقش زنده دارای اقدام شبانه/استعلام وجود ندارد.';}$('#abilityLog').innerHTML=abilityLog.slice(0,8).map(x=>'<div class="person"><div><strong>'+esc(x.role)+'</strong><div class="person-sub">'+esc(x.text)+'</div></div><span class="phase">'+esc(x.when)+'</span></div>').join('');enhanceAllSelects($('#nightActionPanel'));}
+$('#abilityRole').addEventListener('change',()=>{const i=Number($('#abilityRole').value),r=assigned[i];if(!r)return;const lim=abilityLimit(r),allowDead=r.name==='جان‌سخت';$('#abilityCounter').textContent=fa(abilityUses[i]||0)+' / '+(Number.isFinite(lim)?fa(lim):'هر شب');$('#abilityTarget').innerHTML=players.map((n,j)=>({n,i:j})).filter(x=>!dead.has(x.i)||(allowDead&&dead.has(x.i))).map(x=>'<option value="'+x.i+'">'+esc(x.n)+(dead.has(x.i)?' · اخراجی':'')+'</option>').join('');enhanceAllSelects($('#nightActionPanel'));});
 $('#resolveAbility').onclick=()=>{if(phase!=='night')return toast('اقدام‌های شبانه فقط در فاز شب ثبت می‌شوند.');const idx=+$('#abilityRole').value,target=+$('#abilityTarget').value,role=assigned[idx];if(!role||!Number.isInteger(target)||(dead.has(target)&&role.name!=='جان‌سخت'))return toast('برای این نقش هدف مجاز انتخاب کن.');const limit=abilityLimit(role),used=abilityUses[idx]||0;if(statuses[idx]?.blocked)return toast('قابلیت این نقش برای این شب مختل شده است.');if(used>=limit||abilityLastRound[idx]===round)return toast('سهمیه این قابلیت در این شب استفاده شده است.');if(abilityLastTarget[idx]===target&&round>1&&['ناتاشا','کیمیا','افسونگر','خرابکار','روانی'].includes(role.name))return toast('این نقش نمی‌تواند هدف شب قبل را دوباره انتخاب کند.');const type=abilityType(role),tr=assigned[target],actual=tr?.team||'نامشخص';let message='';if(type==='استعلام'){const godfather=role.name==='کارآگاه'&&tr?.name==='پدرخوانده';message=godfather?'نتیجه اعلامی کارآگاه: شهروند (طبق قانون پدرخوانده) · واقعیت محرمانه گرداننده: مافیا':'نتیجه واقعی استعلام: '+actual+' · کارت: '+(tr?.name||'نامشخص');}else if(type==='حمایت'){statuses[target]??={};statuses[target].protected=true;message=players[target]+' برای این شب تحت حمایت ثبت شد؛ گرداننده تعامل با حمله‌ها را بررسی کند.';}else if(type==='محدودسازی'){statuses[target]??={};statuses[target].blocked=true;message='قابلیت شبانه '+players[target]+' برای این شب مختل‌شده ثبت شد.';}else if(type==='حمله'||type==='شلیک مافیا'){nightDeaths.add(target);message='هدف حمله ثبت شد: '+players[target]+'. حذف نهایی پس از بررسی نجات‌ها و مقاومت‌ها باید توسط گرداننده تأیید شود.';}else message='اقدام '+role.name+' روی '+players[target]+' ثبت شد؛ تعامل‌های خاص را مطابق متن کارت بررسی کن.';abilityUses[idx]=used+1;abilityLastTarget[idx]=target;abilityLastRound[idx]=round;abilityLog.unshift({role:role.name,text:players[target]+' · '+message,when:'شب '+fa(round)});$('#abilityResult').textContent='محرمانه برای گرداننده: '+message;renderAbilityPanel();logEvent('اقدام محرمانه '+role.name+' ثبت شد.');};
 $('#resetAbility').onclick=()=>{if(!confirm('مصرف قابلیت‌های ثبت‌شده برای نقش‌ها بازنشانی شود؟'))return;abilityUses={};abilityLastTarget={};abilityLog=[];nightDeaths.clear();renderAbilityPanel();$('#abilityResult').textContent='مصرف قابلیت‌ها بازنشانی شد.'};
 function checkGameWinner(){const alive=players.map((n,i)=>i).filter(i=>!dead.has(i)),mafia=alive.filter(i=>assigned[i]?.team==='مافیا').length,city=alive.filter(i=>assigned[i]?.team==='شهروند').length,ind=alive.filter(i=>assigned[i]?.team==='مستقل').length;let winner=null;if(mafia===0&&ind===0)winner='شهروند';else if(mafia>0&&mafia>=city&&ind===0)winner='مافیا';if(winner&&!gameEnded){gameEnded=true;stopTimer();logEvent('پایان بازی؛ برنده: '+winner);$('#modalHost').innerHTML='<div class="modal-back"><div class="modal"><div class="modal-head"><h2>پایان بازی</h2></div><div class="notice">برنده بازی: '+winner+'</div><p class="muted">تشخیص بر اساس تعداد زنده‌های هر ساید انجام شد. شرط اختصاصی نقش‌های مستقل و استثناهای سناریو همچنان نیازمند بررسی گرداننده است.</p><button class="btn primary full" id="closeWinner">بستن</button></div></div>';$('#closeWinner').onclick=()=>$('#modalHost').innerHTML='';}}
@@ -764,74 +764,50 @@ function resetVoteRound(){
  voteBallots={};selectedVoter=null;selectedTarget=null;voteStage='nomination';defenseCandidates=[];pendingTieCandidates=[];
 }
 function renderVoting(){
- const excluded=voteStage==='defense'?defenseCandidates:[];
- const voters=voteEligible(excluded);
  const targets=(voteStage==='defense'?defenseCandidates:players.map((n,i)=>i).filter(i=>!dead.has(i))).map(i=>({n:players[i],i}));
- const heading=voteStage==='nomination'?'مرحله اول: انتخاب افراد دفاعیه':voteStage==='defense'?'مرحله دوم: رأی خروج از دفاعیه':'قرعه‌کشی خروج';
- $('#votingPanel .panel-title h3').textContent='رأی‌گیری · '+heading;
- $('#votingPanel > .muted').textContent=voteStage==='nomination'?'برای ورود هر فرد به دفاعیه، نصف رأی‌دهندگان واجد شرایط به‌علاوه یک رأی لازم است. هر فرد به خودش رأی نمی‌دهد.':voteStage==='defense'?'افراد حاضر در دفاعیه حق رأی ندارند. با یک نفر، حدنصاب خروج محاسبه می‌شود؛ با چند نفر، فرد یا افراد دارای بیشترین رأی تعیین‌کننده‌اند.':'آرای دو نفر برابر شده است؛ گرداننده برای تعیین فرد اخراجی قرعه‌کشی را اجرا کند.';
- $('#voteVoters').innerHTML=voters.map(x=>`<button type="button" class="vote-person ${selectedVoter===x.i?'selected':''} ${voteBallots[x.i]!==undefined?'voted':''}" data-voter="${x.i}"><span class="vote-avatar">${playerPhotos[x.i]?`<img src="${playerPhotos[x.i]}" alt="">`:esc((x.n[0]||'؟').toUpperCase())}</span><span>${esc(x.n)}</span><small>${voteBallots[x.i]!==undefined?'رأی ثبت شد':'انتخاب'}</small></button>`).join('')||'<span class="muted">رأی‌دهنده واجد شرایطی باقی نمانده است.</span>';
- $('#voteTargets').innerHTML=targets.map(x=>`<button type="button" class="vote-person target ${selectedTarget===x.i?'selected':''}" data-target="${x.i}" ${selectedVoter===x.i||voteStage==='lottery'?'disabled':''}><span class="vote-avatar">${playerPhotos[x.i]?`<img src="${playerPhotos[x.i]}" alt="">`:esc((x.n[0]||'؟').toUpperCase())}</span><span>${esc(x.n)}</span><small>${x.i===selectedVoter?'خودت':voteStage==='defense'?'نامزد خروج':'انتخاب هدف'}</small></button>`).join('')||'<span class="muted">هدف رأی‌گیری وجود ندارد.</span>';
- $('#voteSelection').textContent=voteStage==='lottery'?'تساوی؛ منتظر قرعه‌کشی':selectedVoter===null?'رأی‌دهنده انتخاب نشده':selectedTarget===null?'رأی‌دهنده: '+players[selectedVoter]+'؛ حالا هدف را انتخاب کن':players[selectedVoter]+' ← '+players[selectedTarget];
- $('#castVote').disabled=voteStage==='lottery'||selectedVoter===null||selectedTarget===null;
- $('#castVote').classList.toggle('hidden',voteStage==='lottery');
- $('#clearVotes').classList.toggle('hidden',voteStage==='lottery');
- $('#finalizeVote').classList.toggle('hidden',voteStage==='lottery');
- const tally={};Object.values(voteBallots).forEach(i=>tally[i]=(tally[i]||0)+1);
- $('#voteCount').textContent=fa(Object.keys(voteBallots).length)+' رأی ثبت‌شده';
- let tallyHtml=targets.map(x=>'<div class="vote-line"><span>'+esc(x.n)+'</span><strong>'+fa(tally[x.i]||0)+' رأی</strong></div>').join('');
- if(voteStage==='nomination')tallyHtml+='<div class="notice">حدنصاب هر نامزد با حذف خودش از جمع رأی‌دهندگان محاسبه می‌شود.</div>';
- if(voteStage==='defense'&&defenseCandidates.length===1)tallyHtml+='<div class="notice">حدنصاب خروج: '+fa(voteThreshold(defenseCandidates[0]))+' رأی.</div>';
- if(voteStage==='lottery')tallyHtml+='<div class="notice">قرعه فقط بین '+pendingTieCandidates.map(i=>esc(players[i])).join(' و ')+' انجام می‌شود.</div><button type="button" class="btn primary full" id="runExitLottery">قرعه‌کشی خروج</button>';
- $('#voteTally').innerHTML=tallyHtml||'<div class="muted">هنوز رأیی ثبت نشده است.</div>';
- $$('[data-voter]').forEach(b=>b.onclick=()=>{selectedVoter=+b.dataset.voter;selectedTarget=null;renderVoting()});
- $$('[data-target]').forEach(b=>b.onclick=()=>{if(selectedVoter===null)return toast('اول رأی‌دهنده را انتخاب کن.');selectedTarget=+b.dataset.target;renderVoting()});
+ const voters=voteEligible(voteStage==='defense'?defenseCandidates:[]);
+ const title=voteStage==='nomination'?'مرحله اول: تعیین افراد دفاعیه':voteStage==='defense'?'مرحله دوم: رأی خروج از دفاعیه':'قرعه‌کشی خروج';
+ $('#votingPanel .panel-title h3').textContent='رأی‌گیری · '+title;
+ $('#votingPanel > .muted').textContent=voteStage==='nomination'?(selectedScenario==='advanced'?'برای هر نامزد تعداد رأی را با + و − ثبت کن. اگر کسی بیش از نصف کل بازیکنان رأی بگیرد دفاعیه می‌رود؛ اگر هیچ‌کس نرسد، تمام افراد دارای بیشترین رأی دفاعیه می‌روند.':'برای هر نامزد تعداد رأی را با + و − ثبت کن. حدنصاب هر فرد نصف رأی‌دهندگان واجد شرایطِ به‌جز خودش، به‌علاوه یک است.'):(voteStage==='defense'?'تعداد رأی هر فرد دفاعیه را با + و − وارد کن. در دفاعیه چندنفره، بیشترین رأی تعیین‌کننده است؛ در تساوی قرعه‌کشی نمایش داده می‌شود.':'آرا مساوی شده است؛ گرداننده با دکمه زیر قرعه‌کشی را اجرا می‌کند.');
+ $('#voteVoters').innerHTML='<div class="notice">رأی‌دهندگان واجد شرایط: '+fa(voters.length)+' نفر · ثبت رأی توسط گرداننده انجام می‌شود.</div>';
+ $('#voteTargets').innerHTML=targets.map(x=>{
+  const count=Math.max(0,Number(voteBallots[x.i])||0);
+  const threshold=voteStage==='nomination'?(selectedScenario==='advanced'?Math.floor(players.length/2)+1:voteThreshold(x.i)):(defenseCandidates.length===1?(selectedScenario==='advanced'?Math.ceil(players.length/3):voteThreshold(x.i)):null);
+  const limit=voteStage==='nomination'&&selectedScenario==='advanced'?voters.length:voteEligible(voteStage==='defense'?defenseCandidates:[x.i]).length;
+  return '<div class="vote-line"><span>'+esc(x.n)+(threshold?' · حدنصاب '+fa(threshold):'')+'</span><div class="actions"><button type="button" class="btn small soft" data-vote-dec="'+x.i+'" '+(count===0?'disabled':'')+'>−</button><strong>'+fa(count)+' رأی</strong><button type="button" class="btn small primary" data-vote-inc="'+x.i+'" '+(count>=limit||voteStage==='lottery'?'disabled':'')+'>＋</button></div></div>';
+ }).join('')||'<div class="muted">بازیکن واجد شرایطی برای رأی‌گیری باقی نمانده است.</div>';
+ $('#voteSelection').textContent=voteStage==='lottery'?'تساوی؛ آماده قرعه‌کشی':voteStage==='nomination'?'گرداننده تعداد رأی هر نامزد را ثبت می‌کند.':'گرداننده تعداد رأی افراد دفاعیه را ثبت می‌کند.';
+ const totalVotes=Object.values(voteBallots).reduce((a,b)=>a+(Number(b)||0),0);
+ $('#voteCount').textContent=fa(totalVotes)+' رأی ثبت‌شده';
+ $('#castVote').classList.add('hidden');$('#clearVotes').classList.toggle('hidden',voteStage==='lottery');$('#finalizeVote').classList.toggle('hidden',voteStage==='lottery');
+ $('#voteTally').innerHTML=voteStage==='lottery'?'<div class="notice">قرعه فقط بین '+pendingTieCandidates.map(i=>esc(players[i])).join(' و ')+' انجام می‌شود.</div><button type="button" class="btn primary full" id="runExitLottery">قرعه‌کشی خروج</button>':targets.map(x=>'<div class="vote-line"><span>'+esc(x.n)+'</span><strong>'+fa(voteBallots[x.i]||0)+' رأی</strong></div>').join('');
+ $$('[data-vote-inc]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.voteInc),votersNow=voteEligible(voteStage==='defense'?defenseCandidates:[i]);const max=voteStage==='nomination'&&selectedScenario==='advanced'?voters.length:votersNow.length;const next=Number(voteBallots[i]||0)+1;if(next>max)return toast('تعداد رأی از رأی‌دهندگان واجد شرایط بیشتر نمی‌شود.');if(voteStage==='defense'&&defenseCandidates.length>1){const total=Object.values(voteBallots).reduce((a,b)=>a+(Number(b)||0),0);if(total>=voters.length)return toast('همه رأی‌دهندگان واجد شرایط رأی خود را داده‌اند.');}voteBallots[i]=next;renderVoting();});
+ $$('[data-vote-dec]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.voteDec);voteBallots[i]=Math.max(0,(Number(voteBallots[i])||0)-1);if(!voteBallots[i])delete voteBallots[i];renderVoting();});
  const lottery=$('#runExitLottery');
- if(lottery)lottery.onclick=()=>{
-  if(pendingTieCandidates.length<2)return toast('افراد قرعه‌کشی معتبر نیستند.');
-  const chosen=pendingTieCandidates[Math.floor(Math.random()*pendingTieCandidates.length)];
-  dead.add(chosen);
-  const record=voteHistory[0];
-  if(record){record.eliminated=chosen;record.lotteryWinner=chosen;record.tie=true;}
-  logEvent('قرعه‌کشی انجام شد؛ '+players[chosen]+' از بازی خارج شد.');
-  toast(players[chosen]+' با قرعه از بازی خارج شد.');
-  resetVoteRound();buildSpeakerOptions();renderGame();renderVoting();renderAbilityPanel();checkGameWinner();
- };
+ if(lottery)lottery.onclick=()=>{if(pendingTieCandidates.length<2)return toast('افراد قرعه‌کشی معتبر نیستند.');const chosen=pendingTieCandidates[Math.floor(Math.random()*pendingTieCandidates.length)];dead.add(chosen);const record=voteHistory[0];if(record){record.eliminated=chosen;record.lotteryWinner=chosen;record.tie=true;}logEvent('قرعه‌کشی انجام شد؛ '+players[chosen]+' از بازی خارج شد.');toast(players[chosen]+' با قرعه از بازی خارج شد.');resetVoteRound();buildSpeakerOptions();renderGame();renderVoting();renderAbilityPanel();checkGameWinner();};
 }
-$('#castVote').onclick=()=>{
- const voter=selectedVoter,target=selectedTarget;
- if(!Number.isInteger(voter)||!Number.isInteger(target)||voter===target||dead.has(voter)||dead.has(target))return toast('رأی‌دهنده و هدف معتبر انتخاب کن.');
- if(voteStage==='defense'&&defenseCandidates.includes(voter))return toast('افراد حاضر در دفاعیه حق رأی ندارند.');
- if(statuses[voter]?.noVote)return toast('این بازیکن حق رأی ندارد.');
- if(voteBallots[voter]!==undefined&&!confirm('رأی قبلی این بازیکن جایگزین شود؟'))return;
- voteBallots[voter]=target;selectedVoter=null;selectedTarget=null;logEvent(players[voter]+' رأی خود را ثبت کرد.');renderVoting();
-};
-$('#clearVotes').onclick=()=>{if(!Object.keys(voteBallots).length)return;if(confirm('همه رأی‌های این دور پاک شوند؟')){voteBallots={};selectedVoter=null;selectedTarget=null;renderVoting();logEvent('رأی‌های دور جاری پاک شدند.');}};
+$('#castVote').onclick=()=>toast('در این روش، گرداننده تعداد رأی هر نامزد را با دکمه‌های + و − ثبت می‌کند.');
+$('#clearVotes').onclick=()=>{if(!Object.keys(voteBallots).length)return;if(confirm('همه شمارنده‌های رأی این مرحله پاک شوند؟')){voteBallots={};renderVoting();logEvent('شمارنده‌های رأی پاک شدند.');}};
 $('#finalizeVote').onclick=()=>{
- const entries=Object.entries(voteBallots);if(!entries.length)return toast('هنوز رأیی ثبت نشده است.');
- const tally={};entries.forEach(([v,t])=>tally[t]=(tally[t]||0)+1);
+ const tally={};Object.keys(voteBallots).forEach(k=>{tally[k]=Math.max(0,Number(voteBallots[k])||0);});
+ const total=Object.values(tally).reduce((a,b)=>a+b,0);if(!total)return toast('هنوز رأیی ثبت نشده است.');
+ const ballots={...tally};
  if(voteStage==='nomination'){
-  let qualified=Object.keys(tally).map(Number).filter(i=>tally[i]>=voteThreshold(i)).sort((a,b)=>tally[b]-tally[a]);
+  let qualified=Object.keys(tally).map(Number).filter(i=>tally[i]>0&&(selectedScenario==='advanced'?tally[i]>=Math.floor(players.length/2)+1:tally[i]>=voteThreshold(i))).sort((a,b)=>tally[b]-tally[a]);
   if(selectedScenario==='advanced'&&!qualified.length){const max=Math.max(0,...Object.values(tally));if(max>0)qualified=Object.keys(tally).map(Number).filter(i=>(tally[i]||0)===max);}
-  const candidates=qualified;
-  if(!candidates.length){voteHistory.unshift({round,phase,stage:'nomination',votes:entries.length,tally:{...tally},ballots:{...voteBallots},eliminated:null,tie:false});logEvent('هیچ بازیکنی حدنصاب دفاعیه را کسب نکرد.');toast('هیچ‌کس به حدنصاب دفاعیه نرسید؛ کسی حذف نمی‌شود.');resetVoteRound();renderVoting();return;}
-  if(qualified.length>2)toast(fa(qualified.length)+' نفر حدنصاب دفاعیه را کسب کردند و همگی وارد دفاعیه شدند.');
-  defenseCandidates=candidates;voteHistory.unshift({round,phase,stage:'nomination',votes:entries.length,tally:{...tally},ballots:{...voteBallots},defenseCandidates:[...candidates],eliminated:null,tie:false});
-  voteBallots={};selectedVoter=null;selectedTarget=null;voteStage='defense';
-  logEvent(candidates.map(i=>players[i]).join(' و ')+' وارد دفاعیه شدند.');toast(candidates.map(i=>players[i]).join(' و ')+' وارد دفاعیه شدند.');
-  renderVoting();return;
+  if(!qualified.length){voteHistory.unshift({round,phase,stage:'nomination',votes:total,tally:ballots,ballots,eliminated:null,tie:false});logEvent('هیچ بازیکنی حدنصاب دفاعیه را کسب نکرد.');toast('هیچ‌کس به حدنصاب دفاعیه نرسید؛ کسی حذف نمی‌شود.');resetVoteRound();renderVoting();return;}
+  defenseCandidates=qualified;voteHistory.unshift({round,phase,stage:'nomination',votes:total,tally:ballots,ballots,defenseCandidates:[...qualified],eliminated:null,tie:false});voteBallots={};voteStage='defense';logEvent(qualified.map(i=>players[i]).join(' و ')+' وارد دفاعیه شدند.');toast(qualified.map(i=>players[i]).join(' و ')+' وارد دفاعیه شدند.');renderVoting();return;
  }
  if(voteStage!=='defense')return;
- const record={round,phase,stage:'defense',votes:entries.length,tally:{...tally},ballots:{...voteBallots},defenseCandidates:[...defenseCandidates],eliminated:null,tie:false};
+ const record={round,phase,stage:'defense',votes:total,tally:ballots,ballots,defenseCandidates:[...defenseCandidates],eliminated:null,tie:false};
  if(defenseCandidates.length===1){
   const target=defenseCandidates[0],count=tally[target]||0,threshold=selectedScenario==='advanced'?Math.ceil(players.length/3):voteThreshold(target);
   if(count>=threshold){dead.add(target);record.eliminated=target;logEvent('با '+fa(count)+' رأی، '+players[target]+' از بازی حذف شد.');toast(players[target]+' از بازی حذف شد.');}
   else{logEvent('حدنصاب خروج '+players[target]+' تکمیل نشد.');toast('حدنصاب خروج تکمیل نشد؛ بازیکن در بازی می‌ماند.');}
  }else if(defenseCandidates.length>=2){
-  const maxVotes=Math.max(...defenseCandidates.map(i=>tally[i]||0));
-  const leaders=defenseCandidates.filter(i=>(tally[i]||0)===maxVotes);
+  const maxVotes=Math.max(...defenseCandidates.map(i=>tally[i]||0));const leaders=defenseCandidates.filter(i=>(tally[i]||0)===maxVotes);
   if(leaders.length===1){const chosen=leaders[0];dead.add(chosen);record.eliminated=chosen;logEvent(players[chosen]+' با بیشترین رأی از بازی خارج شد.');toast(players[chosen]+' از بازی خارج شد.');}
-  else{const balance=players.findIndex((n,i)=>!dead.has(i)&&assigned[i]?.name==='تراز');if(balance>=0){const chosen=prompt('تراز باید یکی از افراد مساوی را انتخاب کند:\n'+leaders.map(i=>i+': '+players[i]).join('\n'));const pick=Number(chosen);if(leaders.includes(pick)){dead.add(pick);record.eliminated=pick;logEvent('تراز '+players[balance]+'، '+players[pick]+' را انتخاب کرد.');toast(players[pick]+' با انتخاب تراز خارج شد.');}else{record.tie=true;pendingTieCandidates=leaders;voteHistory.unshift(record);voteStage='lottery';voteBallots={};selectedVoter=null;selectedTarget=null;toast('انتخاب تراز انجام نشد؛ قرعه‌کشی گرداننده در دسترس است.');renderVoting();return;}}else{record.tie=true;pendingTieCandidates=leaders;voteHistory.unshift(record);voteStage='lottery';voteBallots={};selectedVoter=null;selectedTarget=null;logEvent('رأی چند نفر مساوی شد؛ قرعه‌کشی لازم است.');toast('آرا مساوی شد؛ قرعه‌کشی بین تمام افراد مساوی نمایش داده شد.');renderVoting();return;}}
+  else{const balance=players.findIndex((n,i)=>!dead.has(i)&&assigned[i]?.name==='تراز');if(balance>=0){const chosen=prompt('تراز باید یکی از افراد مساوی را انتخاب کند:\n'+leaders.map(i=>i+': '+players[i]).join('\n'));const pick=Number(chosen);if(leaders.includes(pick)){dead.add(pick);record.eliminated=pick;logEvent('تراز '+players[balance]+'، '+players[pick]+' را انتخاب کرد.');toast(players[pick]+' با انتخاب تراز خارج شد.');}else{record.tie=true;pendingTieCandidates=leaders;voteHistory.unshift(record);voteStage='lottery';voteBallots={};toast('انتخاب تراز انجام نشد؛ قرعه‌کشی گرداننده در دسترس است.');renderVoting();return;}}else{record.tie=true;pendingTieCandidates=leaders;voteHistory.unshift(record);voteStage='lottery';voteBallots={};logEvent('رأی چند نفر مساوی شد؛ قرعه‌کشی لازم است.');toast('آرا مساوی شد؛ قرعه‌کشی بین تمام افراد مساوی نمایش داده شد.');renderVoting();return;}}
  }
  voteHistory.unshift(record);resetVoteRound();buildSpeakerOptions();renderGame();renderVoting();renderAbilityPanel();checkGameWinner();
 };
@@ -842,11 +818,11 @@ function bindPlayerPhotoInputs(){const load=(input,i)=>{const file=input.files&&
 function renderGameStats(){
  if(!$('#aliveStat'))return;
  $('#aliveStat').textContent=fa(players.length-dead.size);$('#deadStat').textContent=fa(dead.size);
- $('#voteStat').textContent=fa(Object.keys(voteBallots).length);
+ $('#voteStat').textContent=fa(Object.values(voteBallots).reduce((a,b)=>a+(Number(b)||0),0));
  $('#statsRound').textContent=(phase==='night'?'شب ':'روز ')+fa(round);
 }
 function renderGameHistory(){}
-$('#playerCount').addEventListener('change',()=>{const n=parseInt($('#playerCount').value,10);if(!Number.isInteger(n)||n<presets[selectedScenario].minPlayers){$('#playerCount').value=countRoles();return toast('حداقل تعداد بازیکنان این سناریو '+fa(presets[selectedScenario].minPlayers)+' نفر است.')}if(n!==countRoles()){if(confirm('ترکیب نقش‌ها به‌صورت خودکار برای '+fa(n)+' بازیکن بازچینی شود؟ تغییرات دستی فعلی جایگزین می‌شوند.'))applySuggestedComposition(n);else $('#playerCount').value=countRoles();}});
+$('#playerCount').addEventListener('change',()=>{const n=parseInt($('#playerCount').value,10);if(!Number.isInteger(n)||n<presets[selectedScenario].minPlayers){$('#playerCount').value=countRoles();return toast('حداقل تعداد بازیکنان این سناریو '+fa(presets[selectedScenario].minPlayers)+' نفر است.')}if(n!==countRoles()){if(currentRoles.some(r=>r.custom)){if(confirm('ترکیب سفارشی فعلی جایگزین ترکیب پیشنهادی '+fa(n)+' نفره شود؟'))applySuggestedComposition(n);else $('#playerCount').value=countRoles();}else applySuggestedComposition(n);}});
 
 // منوی سفارشی برای تمام selectها؛ گزینه‌های پویا نیز در فراخوانی مجدد تازه‌سازی می‌شوند.
 function enhanceAllSelects(root=document){
