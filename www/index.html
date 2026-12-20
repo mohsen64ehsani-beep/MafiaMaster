@@ -549,6 +549,9 @@ $('#resetTimer').onclick=$('#timerReset').onclick;
 $('#talkSeconds').onchange=()=>{talkDuration=Math.max(5,+$('#talkSeconds').value||40);$('#timerReset').click()};
 $('#speakerSelect').onchange=()=>setSpeaker(+$('#speakerSelect').value);
 $('#nextSpeaker').onclick=()=>{let i=speakerIndex;do{i=(i+1)%players.length}while(dead.has(i)&&i!==speakerIndex);setSpeaker(i)};
+function nightRoles(){
+ return assigned.filter(r=>String(r.night||'').trim()).sort((a,b)=>(+a.order||0)-(+b.order||0));
+}
 function renderNight(){
  let list=nightRoles();
  $('#nightProgress').textContent=fa(Math.max(0,Math.min(nightIndex+1,list.length)))+' / '+fa(list.length);
