@@ -403,6 +403,8 @@ body{background:radial-gradient(ellipse at 50% -18%,#47351b55,transparent 42%),r
    <div class="panel"><div class="panel-title"><h3>بازیکنان و ابزار گرداننده</h3><span class="phase" id="rosterCount"></span></div>
     <p class="muted">سکوت و محرومیت از رأی تا پایان روز بعد اعتبار دارند. کیک، بازیکن را از بازی خارج می‌کند.</p>
     <div id="roster" class="person-list"></div>
+    <div class="section-head"><h3>اخراجی‌ها</h3><span class="phase" id="deadRosterCount">۰ نفر</span></div>
+    <div id="deadRoster" class="person-list"></div>
    </div>
    <div class="panel" id="votingPanel"><div class="panel-title"><h3>رأی‌گیری مرحله‌ای</h3><span class="phase" id="voteCount">۰ رأی ثبت‌شده</span></div><p class="muted">رأی هر بازیکن را جداگانه ثبت کن؛ در پایان، نتیجه و تساوی به‌صورت خودکار بررسی می‌شود.</p><div class="vote-picker"><div><div class="vote-step">۱. رأی‌دهنده را لمس کن</div><div id="voteVoters" class="vote-people"></div></div><div><div class="vote-step">۲. فردی که به او رأی می‌دهد را لمس کن</div><div id="voteTargets" class="vote-people"></div></div></div><div class="row"><span class="phase" id="voteSelection">ابتدا رأی‌دهنده و سپس هدف را انتخاب کن</span><button class="btn primary" id="castVote" disabled>ثبت رأی</button><button class="btn soft" id="clearVotes">پاک‌کردن رأی‌ها</button><button class="btn danger" id="finalizeVote">اعلام نتیجه و ثبت حذف</button></div><div id="voteTally"></div></div>
    <div class="panel" id="gameStatsPanel"><div class="panel-title"><h3>آمار زنده بازی</h3><span class="pill" id="statsRound">روز/شب ۱</span></div><div class="stats"><div class="stat"><strong id="aliveStat">۰</strong><span>بازیکن زنده</span></div><div class="stat"><strong id="deadStat">۰</strong><span>حذف‌شده</span></div><div class="stat"><strong id="voteStat">۰</strong><span>رأی ثبت‌شده</span></div></div></div>
@@ -499,7 +501,23 @@ function applySuggestedComposition(count,notify=true){
 function countRoles(){return currentRoles.reduce((s,r)=>s+(+r.qty||0),0)}
 function teamCounts(){let x={mafia:0,city:0,ind:0};currentRoles.forEach(r=>{let k=r.team==='مافیا'?'mafia':r.team==='شهروند'?'city':'ind';x[k]+=+r.qty||0});return x}
 function toast(t){let e=$('#toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hidden'),2600)}
-function show(id){$$('.screen').forEach(x=>x.classList.toggle('hidden',x.id!==id));window.scrollTo(0,0)}
+let screenHistory=[];
+function show(id,track=true){
+ const current=$('.screen').find(x=>!x.classList.contains('hidden'))?.id;
+ if(track&&current&&current!==id)screenHistory.push(current);
+ $('.screen').forEach(x=>x.classList.toggle('hidden',x.id!==id));window.scrollTo(0,0);
+}
+function navigateBack(){
+ const current=$('.screen').find(x=>!x.classList.contains('hidden'))?.id;
+ if(current==='gameScreen'){if(confirm('به صفحه تنظیمات برگردی؟ بازی جاری متوقف می‌شود.')){stopTimer();show('home',false);screenHistory=[];}return;}
+ const fallback={revealScreen:'playerScreen',playerScreen:'home'};
+ const target=screenHistory.pop()||fallback[current];
+ if(target)show(target,false);else toast('در صفحه اصلی هستی.');
+}
+document.addEventListener('backbutton',e=>{e.preventDefault();navigateBack();},false);
+window.addEventListener('popstate',()=>{navigateBack();history.pushState({mafiaMaster:true},'','#app');});
+history.pushState({mafiaMaster:true},'','#app');
+
 function currentBase(){return presets[selectedScenario]}
 function refreshCounts(){
  let c=teamCounts();$('#baseStat').textContent=fa(currentBase().roles.reduce((s,r)=>s+r.qty,0));
@@ -630,7 +648,7 @@ $('#revealBtn').onclick=()=>{
  }
 };
 function startGame(){
- phase='night';round=1;dead=new Set();statuses={};voteBallots={};voteHistory=[];gameEvents=[];tvMode=false;voteStage='nomination';defenseCandidates=[];pendingTieCandidates=[];document.body.classList.remove('tv-mode');speakerIndex=0;talkDuration=Math.max(5,+$('#talkSeconds')?.value||40);remaining=talkDuration;nightIndex=-1;
+ screenHistory=[];phase='night';round=1;dead=new Set();statuses={};voteBallots={};voteHistory=[];gameEvents=[];tvMode=false;voteStage='nomination';defenseCandidates=[];pendingTieCandidates=[];document.body.classList.remove('tv-mode');speakerIndex=0;talkDuration=Math.max(5,+$('#talkSeconds')?.value||40);remaining=talkDuration;nightIndex=-1;
  logEvent('بازی با سناریوی '+currentBase().title+' آغاز شد.');
  $('#gameModeLabel').textContent='گرداننده دستی';
  buildSpeakerOptions();renderGame();renderNight();show('gameScreen');
@@ -655,7 +673,10 @@ function renderGame(){
  $$('[data-silence]').forEach(b=>b.onclick=()=>{let i=+b.dataset.silence;statuses[i]??={};statuses[i].silence=true;renderGame();toast(players[i]+' تا پایان روز بعد سکوت انضباطی گرفت.')});
  $$('[data-novote]').forEach(b=>b.onclick=()=>{let i=+b.dataset.novote;statuses[i]??={};statuses[i].noVote=true;renderGame();toast(players[i]+' تا پایان روز بعد حق رأی ندارد.')});
  $$('[data-kick]').forEach(b=>b.onclick=()=>{let i=+b.dataset.kick;if(confirm(players[i]+' از بازی خارج شود؟')){dead.add(i);renderGame();buildSpeakerOptions()}});
- // رأی‌گیری جدید کاملاً کارت‌محور است؛ select قدیمی voteTarget دیگر در DOM وجود ندارد.
+ // نقش و ساید بازیکنان اخراجی فقط در اتاق فرمان گرداننده دیده می‌شود.
+ const removed=players.map((n,i)=>({n,i})).filter(x=>dead.has(x.i));
+ $('#deadRosterCount').textContent=fa(removed.length)+' نفر';
+ $('#deadRoster').innerHTML=removed.map(x=>{const role=assigned[x.i]||{};return '<div class="person dead"><div class="person-main"><div class="avatar player-avatar">'+(playerPhotos[x.i]?'<img src="'+playerPhotos[x.i]+'" alt="">':esc((x.n[0]||'؟').toUpperCase()))+'</div><div><div class="person-name">'+esc(x.n)+'</div><div class="person-sub">بازیکن '+fa(x.i+1)+' · '+esc(role.name||'نقش نامشخص')+'</div><span class="person-status">'+esc(role.team||'')+'</span></div></div><span class="person-sub">اخراج‌شده</span></div>'}).join('')||'<div class="muted">هنوز بازیکنی اخراج نشده است.</div>';
  renderVoting();renderGameStats();
  $('#timer').textContent=formatTime(remaining);$('#timer').classList.toggle('warning',remaining<=10);
 }
@@ -717,7 +738,7 @@ function renderVoting(){
  const targets=(voteStage==='defense'?defenseCandidates:players.map((n,i)=>i).filter(i=>!dead.has(i))).map(i=>({n:players[i],i}));
  const heading=voteStage==='nomination'?'مرحله اول: انتخاب افراد دفاعیه':voteStage==='defense'?'مرحله دوم: رأی خروج از دفاعیه':'قرعه‌کشی خروج';
  $('#votingPanel .panel-title h3').textContent='رأی‌گیری · '+heading;
- $('#votingPanel > .muted').textContent=voteStage==='nomination'?'برای ورود هر فرد به دفاعیه، نصف رأی‌دهندگان واجد شرایط به‌علاوه یک رأی لازم است. هر فرد به خودش رأی نمی‌دهد.':voteStage==='defense'?'افراد حاضر در دفاعیه حق رأی ندارند. با یک نفر، حدنصاب نصف به‌علاوه یک است؛ با دو نفر، فرد دارای رأی بیشتر خارج می‌شود.':'آرای دو نفر برابر شده است؛ گرداننده برای تعیین فرد اخراجی قرعه‌کشی را اجرا کند.';
+ $('#votingPanel > .muted').textContent=voteStage==='nomination'?'برای ورود هر فرد به دفاعیه، نصف رأی‌دهندگان واجد شرایط به‌علاوه یک رأی لازم است. هر فرد به خودش رأی نمی‌دهد.':voteStage==='defense'?'افراد حاضر در دفاعیه حق رأی ندارند. با یک نفر، حدنصاب خروج محاسبه می‌شود؛ با چند نفر، فرد یا افراد دارای بیشترین رأی تعیین‌کننده‌اند.':'آرای دو نفر برابر شده است؛ گرداننده برای تعیین فرد اخراجی قرعه‌کشی را اجرا کند.';
  $('#voteVoters').innerHTML=voters.map(x=>`<button type="button" class="vote-person ${selectedVoter===x.i?'selected':''} ${voteBallots[x.i]!==undefined?'voted':''}" data-voter="${x.i}"><span class="vote-avatar">${playerPhotos[x.i]?`<img src="${playerPhotos[x.i]}" alt="">`:esc((x.n[0]||'؟').toUpperCase())}</span><span>${esc(x.n)}</span><small>${voteBallots[x.i]!==undefined?'رأی ثبت شد':'انتخاب'}</small></button>`).join('')||'<span class="muted">رأی‌دهنده واجد شرایطی باقی نمانده است.</span>';
  $('#voteTargets').innerHTML=targets.map(x=>`<button type="button" class="vote-person target ${selectedTarget===x.i?'selected':''}" data-target="${x.i}" ${selectedVoter===x.i||voteStage==='lottery'?'disabled':''}><span class="vote-avatar">${playerPhotos[x.i]?`<img src="${playerPhotos[x.i]}" alt="">`:esc((x.n[0]||'؟').toUpperCase())}</span><span>${esc(x.n)}</span><small>${x.i===selectedVoter?'خودت':voteStage==='defense'?'نامزد خروج':'انتخاب هدف'}</small></button>`).join('')||'<span class="muted">هدف رأی‌گیری وجود ندارد.</span>';
  $('#voteSelection').textContent=voteStage==='lottery'?'تساوی؛ منتظر قرعه‌کشی':selectedVoter===null?'رأی‌دهنده انتخاب نشده':selectedTarget===null?'رأی‌دهنده: '+players[selectedVoter]+'؛ حالا هدف را انتخاب کن':players[selectedVoter]+' ← '+players[selectedTarget];
@@ -736,7 +757,7 @@ function renderVoting(){
  $$('[data-target]').forEach(b=>b.onclick=()=>{if(selectedVoter===null)return toast('اول رأی‌دهنده را انتخاب کن.');selectedTarget=+b.dataset.target;renderVoting()});
  const lottery=$('#runExitLottery');
  if(lottery)lottery.onclick=()=>{
-  if(pendingTieCandidates.length!==2)return toast('افراد قرعه‌کشی معتبر نیستند.');
+  if(pendingTieCandidates.length<2)return toast('افراد قرعه‌کشی معتبر نیستند.');
   const chosen=pendingTieCandidates[Math.floor(Math.random()*pendingTieCandidates.length)];
   dead.add(chosen);
   const record=voteHistory[0];
@@ -760,9 +781,9 @@ $('#finalizeVote').onclick=()=>{
  const tally={};entries.forEach(([v,t])=>tally[t]=(tally[t]||0)+1);
  if(voteStage==='nomination'){
   const qualified=Object.keys(tally).map(Number).filter(i=>tally[i]>=voteThreshold(i)).sort((a,b)=>tally[b]-tally[a]);
-  const candidates=qualified.slice(0,2);
+  const candidates=qualified;
   if(!candidates.length){voteHistory.unshift({round,phase,stage:'nomination',votes:entries.length,tally:{...tally},ballots:{...voteBallots},eliminated:null,tie:false});logEvent('هیچ بازیکنی حدنصاب دفاعیه را کسب نکرد.');toast('هیچ‌کس به حدنصاب دفاعیه نرسید؛ کسی حذف نمی‌شود.');resetVoteRound();renderVoting();return;}
-  if(qualified.length>2)toast('بیش از دو نفر حدنصاب گرفتند؛ دو نفر با بیشترین رأی وارد دفاعیه شدند.');
+  if(qualified.length>2)toast(fa(qualified.length)+' نفر حدنصاب دفاعیه را کسب کردند و همگی وارد دفاعیه شدند.');
   defenseCandidates=candidates;voteHistory.unshift({round,phase,stage:'nomination',votes:entries.length,tally:{...tally},ballots:{...voteBallots},defenseCandidates:[...candidates],eliminated:null,tie:false});
   voteBallots={};selectedVoter=null;selectedTarget=null;voteStage='defense';
   logEvent(candidates.map(i=>players[i]).join(' و ')+' وارد دفاعیه شدند.');toast(candidates.map(i=>players[i]).join(' و ')+' وارد دفاعیه شدند.');
@@ -774,11 +795,11 @@ $('#finalizeVote').onclick=()=>{
   const target=defenseCandidates[0],count=tally[target]||0,threshold=voteThreshold(target);
   if(count>=threshold){dead.add(target);record.eliminated=target;logEvent('با '+fa(count)+' رأی، '+players[target]+' از بازی حذف شد.');toast(players[target]+' از بازی حذف شد.');}
   else{logEvent('حدنصاب خروج '+players[target]+' تکمیل نشد.');toast('حدنصاب خروج تکمیل نشد؛ بازیکن در بازی می‌ماند.');}
- }else if(defenseCandidates.length===2){
-  const [a,b]=defenseCandidates,va=tally[a]||0,vb=tally[b]||0;
-  if(va>vb){dead.add(a);record.eliminated=a;logEvent(players[a]+' با رأی بیشتر از بازی خارج شد.');toast(players[a]+' از بازی خارج شد.');}
-  else if(vb>va){dead.add(b);record.eliminated=b;logEvent(players[b]+' با رأی بیشتر از بازی خارج شد.');toast(players[b]+' از بازی خارج شد.');}
-  else{record.tie=true;pendingTieCandidates=[a,b];voteHistory.unshift(record);voteStage='lottery';voteBallots={};selectedVoter=null;selectedTarget=null;logEvent('رأی دو نفر دفاعیه مساوی شد؛ قرعه‌کشی لازم است.');toast('آرا مساوی شد؛ دکمه قرعه‌کشی خروج نمایش داده شد.');renderVoting();return;}
+ }else if(defenseCandidates.length>=2){
+  const maxVotes=Math.max(...defenseCandidates.map(i=>tally[i]||0));
+  const leaders=defenseCandidates.filter(i=>(tally[i]||0)===maxVotes);
+  if(leaders.length===1){const chosen=leaders[0];dead.add(chosen);record.eliminated=chosen;logEvent(players[chosen]+' با بیشترین رأی از بازی خارج شد.');toast(players[chosen]+' از بازی خارج شد.');}
+  else{record.tie=true;pendingTieCandidates=leaders;voteHistory.unshift(record);voteStage='lottery';voteBallots={};selectedVoter=null;selectedTarget=null;logEvent('رأی چند نفر مساوی شد؛ قرعه‌کشی لازم است.');toast('آرا مساوی شد؛ قرعه‌کشی بین تمام افراد مساوی نمایش داده شد.');renderVoting();return;}
  }
  voteHistory.unshift(record);resetVoteRound();buildSpeakerOptions();renderGame();renderVoting();
 };
