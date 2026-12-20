@@ -638,8 +638,7 @@ function renderGame(){
  $$('[data-silence]').forEach(b=>b.onclick=()=>{let i=+b.dataset.silence;statuses[i]??={};statuses[i].silence=true;renderGame();toast(players[i]+' تا پایان روز بعد سکوت انضباطی گرفت.')});
  $$('[data-novote]').forEach(b=>b.onclick=()=>{let i=+b.dataset.novote;statuses[i]??={};statuses[i].noVote=true;renderGame();toast(players[i]+' تا پایان روز بعد حق رأی ندارد.')});
  $$('[data-kick]').forEach(b=>b.onclick=()=>{let i=+b.dataset.kick;if(confirm(players[i]+' از بازی خارج شود؟')){dead.add(i);renderGame();buildSpeakerOptions()}});
- let eligible=players.map((n,i)=>({n,i})).filter(x=>!dead.has(x.i)&&!statuses[x.i]?.noVote);
- $('#voteTarget').innerHTML=eligible.map(x=>`<option value="${x.i}">${esc(x.n)}</option>`).join('');enhanceAllSelects();
+ // رأی‌گیری جدید کاملاً کارت‌محور است؛ select قدیمی voteTarget دیگر در DOM وجود ندارد.
  renderVoting();renderGameStats();
  $('#timer').textContent=formatTime(remaining);$('#timer').classList.toggle('warning',remaining<=10);
 }
