@@ -264,6 +264,17 @@ body{background:radial-gradient(ellipse at 50% -18%,#47351b55,transparent 42%),r
 .mvp-list{display:grid;gap:9px;margin:15px 0}.mvp-card{display:flex;align-items:center;gap:12px;border:1px solid #8e6e3a;background:#17130e;border-radius:14px;padding:12px}.mvp-card>div:nth-child(2){display:grid;gap:3px;flex:1}.mvp-card small{font-size:11px;color:var(--muted)}.mvp-crown{font-size:25px;color:var(--gold2)}
 @media(max-width:680px){.vote-picker{grid-template-columns:1fr}.player-entry{align-items:flex-start}.player-photo{width:54px;height:54px;flex-basis:54px}.photo-actions .btn{padding:5px 8px;font-size:10px}}
 
+
+/* Graphic role-card tiles by faction */
+.role-list{grid-template-columns:repeat(auto-fit,minmax(265px,1fr))!important;gap:12px!important}
+.role-card-tile{display:grid;grid-template-columns:66px 1fr;gap:10px;align-items:center;position:relative;min-width:0;padding:13px;border:1px solid #6b5633;border-radius:16px;background:linear-gradient(145deg,#211a10,#0d1016);box-shadow:inset 0 1px #ffffff12,0 8px 18px #0005}
+.role-card-tile.mafia{border-color:#753c43;background:linear-gradient(145deg,#281316,#0d1016)}
+.role-card-tile.independent{border-color:#887044;background:linear-gradient(145deg,#282012,#0d1016)}
+.role-card-art{height:76px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:radial-gradient(circle,#4b371b,#21170d);border:1px solid #96723c;color:#f3d99e}
+.role-card-tile.mafia .role-card-art{background:radial-gradient(circle,#57242b,#211013);border-color:#9b4b55;color:#ffc2c6}
+.role-card-tile.independent .role-card-art{background:radial-gradient(circle,#51401e,#21190e);border-color:#987b43}
+.role-card-art span{font-size:30px;line-height:1}.role-card-art b{font-size:10px}.role-card-copy{min-width:0}.role-card-heading{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.role-card-heading strong{font-size:13px}.role-card-copy p{font-size:10px;line-height:1.7;color:#b9b1a3;margin:5px 0}.role-card-copy small{font-size:9px;color:#928675}.role-card-actions{grid-column:1/-1;justify-content:flex-end}
+
 </style>
 </head>
 <body>
@@ -489,7 +500,15 @@ function refreshCounts(){
 }
 
 function renderRoles(){
- $('#roleList').innerHTML=currentRoles.map(r=>`<div class="role-row"><div class="role-meta"><div class="role-icon">${esc(r.icon||'♟')}</div><div><div class="role-name">${esc(r.name)} <span style="color:var(--gold)">× ${fa(r.qty)}</span></div><div class="role-sub">${esc(r.team)} ${r.custom?'· سفارشی':'· پیش‌فرض'}</div></div></div><div class="actions"><button class="btn small soft" data-edit="${r.id}">ویرایش</button><button class="btn small soft" data-dec="${r.id}">−</button><button class="btn small soft" data-inc="${r.id}">＋</button>${r.custom?'<button class="btn small danger" data-del="${r.id}">×</button>':''}</div></div>`).join('');
+ $('#roleList').innerHTML=currentRoles.map(r=>{
+  const teamClass=r.team==='مافیا'?'mafia':r.team==='مستقل'?'independent':'city';
+  return `<article class="role-card-tile ${teamClass}">
+   <div class="role-card-art"><span>${esc(r.icon||'♟')}</span><b>× ${fa(r.qty)}</b></div>
+   <div class="role-card-copy"><div class="role-card-heading"><strong>${esc(r.name)}</strong><span class="team-tag ${teamClass}">${esc(r.team)}</span></div>
+   <p>${esc(r.desc||'برای این نقش توضیحی ثبت نشده است.')}</p><small>${r.custom?'نقش سفارشی':'نقش پیش‌فرض'}</small></div>
+   <div class="actions role-card-actions"><button class="btn small soft" data-edit="${r.id}">ویرایش</button><button class="btn small soft" data-dec="${r.id}">−</button><button class="btn small soft" data-inc="${r.id}">＋</button>${r.custom?'<button class="btn small danger" data-del="'+r.id+'">×</button>':''}</div>
+  </article>`;
+ }).join('');
  $$('[data-inc]').forEach(b=>b.onclick=()=>{let r=currentRoles.find(x=>x.id===b.dataset.inc);r.qty++;refreshCounts();renderRoles()});
  $$('[data-dec]').forEach(b=>b.onclick=()=>{let r=currentRoles.find(x=>x.id===b.dataset.dec);if(r.qty>1)r.qty--;else if(r.custom)currentRoles=currentRoles.filter(x=>x.id!==r.id);else toast('برای کارت اصلی حداقل یک نسخه نگه داشته می‌شود.');refreshCounts();renderRoles()});
  $$('[data-del]').forEach(b=>b.onclick=()=>{currentRoles=currentRoles.filter(x=>x.id!==b.dataset.del);refreshCounts();renderRoles()});
