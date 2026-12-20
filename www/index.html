@@ -412,7 +412,7 @@ function saveAll(){
 }
 function loadSaved(){
  try{customLibrary=JSON.parse(localStorage.getItem('mm_library')||'[]')}catch(e){customLibrary=[]}
- try{let d=JSON.parse(localStorage.getItem('mm_saved_setup')||'null');if(d&&presets[d.scenario]){selectedScenario=d.scenario;currentRoles=d.roles||cloneRoles(presets[d.scenario].roles);$('input[name="moderator"][value="'+(d.moderator||'manual')+'"]').checked=true;$('#scenarioDesc').textContent=presets[d.scenario].desc;$('#playerCount').value=d.playerCount||d.roles.reduce((s,r)=>s+(+r.qty||0),0);$$('.scenario').forEach(b=>b.classList.toggle('active',b.dataset.s===selectedScenario));}else chooseScenario('classic')}catch(e){chooseScenario('classic')}
+ try{let d=JSON.parse(localStorage.getItem('mm_saved_setup')||'null');if(d&&presets[d.scenario]){selectedScenario=d.scenario;currentRoles=d.roles||cloneRoles(presets[d.scenario].roles);$('#scenarioDesc').textContent=presets[d.scenario].desc;$('#playerCount').value=d.playerCount||d.roles.reduce((s,r)=>s+(+r.qty||0),0);$$('.scenario').forEach(b=>b.classList.toggle('active',b.dataset.s===selectedScenario));}else chooseScenario('classic')}catch(e){chooseScenario('classic')}
  refreshCounts();renderRoles();
 }
 $$('.scenario').forEach(b=>b.onclick=()=>chooseScenario(b.dataset.s));
