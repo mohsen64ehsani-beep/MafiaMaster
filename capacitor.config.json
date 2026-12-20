@@ -1,5 +1,5 @@
 {
-  "appId": "com.mafiamaster.game",
+  "appId": "com.mafiamaster.game.v2",
   "appName": "Mafia Master",
   "webDir": "www",
   "bundledWebRuntime": false,
