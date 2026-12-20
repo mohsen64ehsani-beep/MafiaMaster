@@ -61,9 +61,16 @@ jobs:
           node --check /tmp/mafia-inline.js
       - name: Ensure launcher icon is registered
         run: |
-          grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
-          mkdir -p android/app/src/main/res/mipmap-anydpi
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          grep -q 'android:icon="@mipmap/ic_launcher"' "$MANIFEST"
+          if ! grep -q 'android:roundIcon=' "$MANIFEST"; then
+            sed -i 's#android:icon="@mipmap/ic_launcher"#android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"#' "$MANIFEST"
+          fi
+          mkdir -p android/app/src/main/res/mipmap-anydpi android/app/src/main/res/mipmap-anydpi-v26
           cp resources/android/ic_launcher_legacy.xml android/app/src/main/res/mipmap-anydpi/ic_launcher.xml
+          cp resources/android/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          cp resources/android/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' "$MANIFEST"
           sed -i 's/versionCode 1/versionCode 2/' android/app/build.gradle || true
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
