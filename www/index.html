@@ -573,7 +573,7 @@ $('#nightReset').onclick=()=>{nightIndex=-1;renderNight();toast('ترتیب فر
 $('#togglePhase').onclick=()=>{
  stopTimer();
  if(phase==='night'){phase='day';statuses={};speakerIndex=players.findIndex((_,i)=>!dead.has(i));if(speakerIndex<0)speakerIndex=0;remaining=Math.max(5,+$('#talkSeconds').value||40);}
- else{phase='night';round++;nightIndex=-1;renderNight();buildSpeakerOptions();
+ else{phase='night';round++;nightIndex=-1;renderNight();buildSpeakerOptions();}
 };
 $('#voteEliminate').onclick=()=>{let i=+$('#voteTarget').value;if(!Number.isInteger(i)||dead.has(i))return toast('بازیکن معتبری انتخاب نشده است.');if(confirm('بازیکن '+players[i]+' حذف شود؟')){dead.add(i);renderGame();buildSpeakerOptions();toast(players[i]+' از بازی حذف شد.')}};
 $('#playerCount').addEventListener('change',()=>{let n=parseInt($('#playerCount').value,10);if(n!==countRoles())toast('برای شروع، تعداد کارت‌ها را هم به همین تعداد تنظیم کن.')});
