@@ -503,11 +503,6 @@ function startTimer(){unlockAudio();if(timerId)return;timerId=setInterval(()=>{r
 function setSpeaker(i){stopTimer();speakerIndex=i;remaining=Math.max(5,+$('#talkSeconds').value||40);$('#speakerSelect').value=String(i);$('#activeSpeaker').textContent='نوبت صحبت: '+players[i];$('#timer').textContent=formatTime(remaining);$('#timer').classList.remove('warning')}
 $('#timerStart').onclick=startTimer;$('#timerPause').onclick=stopTimer;
 
-function playOfflineVoiceSample(){
- try{unlockAudio();const a=new Audio(offlineVoiceSample);a.preload='auto';a.onplay=()=>{const st=$('#audioStatus');if(st)st.textContent='وضعیت صدا: نمونه فارسی آفلاین در حال پخش';};a.onended=()=>{const st=$('#audioStatus');if(st)st.textContent='وضعیت صدا: نمونه آفلاین پخش شد';};a.onerror=()=>{const st=$('#audioStatus');if(st)st.textContent='خطا در پخش نمونه آفلاین';toast('پخش فایل صوتی آزمایشی ناموفق بود.')};a.play().catch(e=>{console.warn(e);toast('برای پخش، دوباره دکمه تست را لمس کن.')});}
- catch(e){console.warn(e);toast('پخش نمونه آفلاین ممکن نشد.')}
-}
-$('#audioTest').onclick=()=>playOfflineVoiceSample();
 $('#timerReset').onclick=()=>{stopTimer();remaining=Math.max(5,+$('#talkSeconds').value||40);$('#timer').textContent=formatTime(remaining);$('#timer').classList.remove('warning')};
 $('#resetTimer').onclick=$('#timerReset').onclick;
 $('#talkSeconds').onchange=()=>{talkDuration=Math.max(5,+$('#talkSeconds').value||40);$('#timerReset').click()};
