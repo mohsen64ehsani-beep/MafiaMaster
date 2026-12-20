@@ -469,7 +469,8 @@ const presets={
 const roleLibraryCatalog=[...presets.classic.roles.map(r=>({...r,sourceScenario:'classic'})),...advancedCards.map(r=>({...r,sourceScenario:'advanced'})),...presets.advanced.roles.filter(r=>r.name==='شهروند ساده').map(r=>({...r,sourceScenario:'advanced'}))];
 let selectedScenario='classic', currentRoles=[],customLibrary=[],players=[],playerPhotos=[],assigned=[],revealIndex=0,selectedVoter=null,selectedTarget=null;
 let phase='night',round=1,dead=new Set(),statuses={},speakerIndex=0,talkDuration=40,remaining=40,timerId=null,nightIndex=0,lastNightText='';
-let voteBallots={},voteHistory=[],gameEvents=[],tvMode=false;\nlet voteStage='nomination',defenseCandidates=[],pendingTieCandidates=[];
+let voteBallots={},voteHistory=[],gameEvents=[],tvMode=false;
+let voteStage='nomination',defenseCandidates=[],pendingTieCandidates=[];
 const teamName=t=>t==='مافیا'?'مافیا':t==='شهروند'?'شهروند':'مستقل';
 function cloneRoles(a){return a.map(r=>({...r,id:'r'+Math.random().toString(36).slice(2,9),libraryId:r.libraryId||libraryIdFor(r)}))}
 function libraryIdFor(r){return 'lib-'+(r.sourceScenario||selectedScenario)+'-'+String(r.name||'card').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g,'-')}
