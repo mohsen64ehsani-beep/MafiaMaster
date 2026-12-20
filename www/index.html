@@ -521,7 +521,7 @@ function teamCounts(){let x={mafia:0,city:0,ind:0};currentRoles.forEach(r=>{let 
 function toast(t){let e=$('#toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hidden'),2600)}
 let screenHistory=[];
 function show(id,track=true){
- const screens=$('.screen');
+ const screens=$$('.screen');
  const current=screens.find(x=>!x.classList.contains('hidden'))?.id;
  const target=document.getElementById(id);
  if(!target||!target.classList.contains('screen')){console.error('Mafia Master: screen not found',id);toast('صفحه موردنظر پیدا نشد: '+id);return false;}
@@ -529,7 +529,7 @@ function show(id,track=true){
  screens.forEach(x=>x.classList.toggle('hidden',x.id!==id));window.scrollTo(0,0);return true;
 }
 function navigateBack(){
- const current=$('.screen').find(x=>!x.classList.contains('hidden'))?.id;
+ const current=$$('.screen').find(x=>!x.classList.contains('hidden'))?.id;
  if(current==='gameScreen'){if(confirm('به صفحه تنظیمات برگردی؟ بازی جاری متوقف می‌شود.')){stopTimer();show('home',false);screenHistory=[];}return;}
  const fallback={revealScreen:'playerScreen',playerScreen:'home'};
  const target=screenHistory.pop()||fallback[current];
@@ -628,7 +628,7 @@ $('#continuePlayers').onclick=()=>{
 };
 $('#backHome').onclick=()=>show('home');
 $('#assignRoles').onclick=()=>{
- players=$('#playerInputs input[data-player-name]').map((x,i)=>x.value.trim()||'بازیکن '+(i+1));
+ players=$$('#playerInputs input[data-player-name]').map((x,i)=>x.value.trim()||'بازیکن '+(i+1));
  assigned=[];currentRoles.forEach(r=>{for(let i=0;i<Math.max(0,parseInt(r.qty,10)||0);i++)assigned.push({...r})});
  if(assigned.length!==players.length){toast('تعداد کارت‌های معتبر ('+assigned.length+') با بازیکنان ('+players.length+') برابر نیست. به تنظیمات برگرد و ترکیب را بررسی کن.');return;}
  for(let i=assigned.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[assigned[i],assigned[j]]=[assigned[j],assigned[i]]}
