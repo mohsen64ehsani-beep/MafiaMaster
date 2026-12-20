@@ -1,0 +1,11 @@
+{
+  "name": "Mafia Master",
+  "short_name": "Mafia Master",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0a09",
+  "theme_color": "#11100f",
+  "orientation": "portrait"
+}
