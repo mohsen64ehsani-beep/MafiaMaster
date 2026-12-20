@@ -182,6 +182,74 @@ select option{background:#15141a;color:#f5f1e8}
 @keyframes splashSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#appSplash:before,#appSplash:after{animation:none}}
 
+
+/* MODERN MAFIA MASTER — clean tactical interface */
+:root{--bg:#0b0f14;--panel:#131a22;--panel2:#1a2430;--line:#293746;--gold:#8bb8c9;--gold2:#d5e7ee;--red:#a94452;--red2:#ff8792;--green:#4e9a80;--muted:#9aaab6;--shadow:0 14px 36px #0007}
+body{background:radial-gradient(ellipse at 50% -18%,#28445344,transparent 42%),#0b0f14;color:#edf3f5}
+header{border-bottom:1px solid #344653;box-shadow:none}
+.sigil{border:1px solid #5b8294;border-radius:14px;background:#17232d;color:#d5e7ee;box-shadow:none}
+.brand b{letter-spacing:1.6px;color:#e5edf1}
+.hero{border-bottom:1px solid #263744}
+.hero h1{text-shadow:none}.hero h1 span{color:#a9cbd8}
+.eyebrow{color:#8fb8c8;letter-spacing:1.5px}
+.panel{background:#131a22;border:1px solid #293946;border-radius:16px;box-shadow:0 10px 28px #0004}
+.scenario{background:#151e27;border:1px solid #2d3b49;border-radius:14px;box-shadow:none}
+.scenario:hover{border-color:#6b9aad;transform:translateY(-2px)}
+.scenario.active{border-color:#8bb8c9;box-shadow:0 0 0 1px #8bb8c933}
+.scenario .symbol{display:grid;place-items:center;width:44px;height:44px;border:1px solid #48697a;border-radius:12px;background:#1a2a35;color:#c4e0e9;text-shadow:none}
+.btn{background:#202c37;border:1px solid #3a4b59;border-radius:9px;box-shadow:none}
+.btn:hover{filter:brightness(1.15)}
+.primary{background:#a9cbd8;color:#101920;border:0;box-shadow:none}
+.danger{background:#321e25;border-color:#71404a;color:#ffb1b8}
+.pill,.phase{border:1px solid #496675;color:#c4e0e9;background:#172630}
+.stat,.role-row,.person,.night-item{background:#101820;border-color:#2b3b48}
+.stat strong{color:#b9d7e1}
+.role-icon{background:#1b2b35;border:1px solid #3c6172;color:#c8e3eb;box-shadow:none}
+input,select,textarea{background:#0d141b;border-color:#344654;border-radius:9px}
+select{background-color:#0d141b;border-color:#344654}
+.custom-select-menu{background:#17222c;border-color:#547587}
+.custom-select-option:hover,.custom-select-option.selected{background:#2a4351;color:#e5f3f7}
+.custom-select-trigger{background:#101922;border-color:#3a5361;color:#e5f3f7}
+.role-card{border-color:#5b8192;background:radial-gradient(ellipse at 50% 20%,#2b4654 0,#17232c 45%,#0d141b 80%);box-shadow:0 16px 40px #0008,inset 0 0 0 4px #8bb8c911}
+.role-card:before{border-color:#7ca4b355}
+.role-card .card-art{border-color:#83adbf;background:radial-gradient(circle at 35% 25%,#416778,#172630 70%,#0b1015);box-shadow:0 0 0 6px #8bb8c911}
+.role-card.team-mafia{border-color:#a35b65;background:radial-gradient(ellipse at 50% 20%,#5a2933 0,#21171d 45%,#0d141b 80%)}
+.role-card.team-mafia .card-art{border-color:#c77a84;background:radial-gradient(circle at 35% 25%,#753b48,#291a22 70%,#0b1015)}
+.role-card.team-city{border-color:#5d8caa;background:radial-gradient(ellipse at 50% 20%,#244b62 0,#17232c 45%,#0d141b 80%)}
+.role-card.team-city .card-art{border-color:#83b8d5;background:radial-gradient(circle at 35% 25%,#3e718e,#172a38 70%,#0b1015)}
+.role-card.team-independent{border-color:#8d8a64;background:radial-gradient(ellipse at 50% 20%,#4a4930 0,#22231c 45%,#0d141b 80%)}
+.timer-wrap{background:#0d151c;border-color:#304452}
+.timer{color:#c6e1ea}.timer.warning{color:#ff8792}
+.night-current{background:#182630;border-color:#496b7a}
+.night-item.active{border-color:#83b4c7;background:#1b303c}
+.modal{background:#151e27;border-color:#496575}
+.notice{background:#182630;border-color:#3c5a68;color:#c9e0e8}
+#appSplash{background:#0b1117}
+#appSplash:before,#appSplash:after{border-color:#83b4c733;box-shadow:0 0 55px #83b4c711,inset 0 0 45px #83b4c70a}
+#appSplash .splash-mark{border-color:#83b4c7;color:#d5e7ee;background:#172630;box-shadow:0 0 0 7px #83b4c711}
+#appSplash .splash-kicker{color:#9fc5d3}
+#appSplash h1{color:#edf4f6;text-shadow:none}
+#appSplash .splash-rule{background:linear-gradient(90deg,transparent,#83b4c7,transparent)}
+#appSplash .splash-enter{background:#a9cbd8;color:#101920;border:0;border-radius:9px;box-shadow:none}
+#appSplash:before{background:linear-gradient(180deg,rgba(5,10,14,.32),rgba(5,10,14,.84))}
+.person{align-items:center;padding:12px;border-radius:12px}
+.person .avatar{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:10px;background:#203541;color:#cde5ec;font-weight:800}
+.person.dead .avatar{background:#2b2025;color:#ba8990}
+.person-main{display:flex;align-items:center;gap:9px;min-width:0}
+.person-tools{justify-content:flex-end}
+.vote-line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 11px;margin-top:7px;background:#101820;border:1px solid #2b3b48;border-radius:10px;font-size:12px}
+.vote-line strong{color:#c8e3eb}
+.history-line{padding:9px 0;border-bottom:1px solid #263642;font-size:12px;color:#b8c5cc;line-height:1.8}
+.history-line:last-child{border-bottom:0}
+.game-toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.tv-mode .shell{max-width:1500px}
+.tv-mode .person{padding:16px}
+.tv-mode .person-tools,.tv-mode .timer-controls,.tv-mode #nightNext,.tv-mode #nightReset,.tv-mode #nightCloseGuide,.tv-mode #resetTimer{display:none!important}
+.tv-mode .person-name{font-size:16px}
+.tv-mode .person-sub{font-size:12px}
+.tv-mode .panel{box-shadow:none}
+@media(max-width:620px){.person-tools button{font-size:9px;padding:5px}.person{align-items:flex-start}.person-tools{max-width:112px}}
+
 </style>
 </head>
 <body>
@@ -291,7 +359,7 @@ select option{background:#15141a;color:#f5f1e8}
 <section id="gameScreen" class="screen hidden">
  <div class="eyebrow">STAGE 03 / GAME CONTROL</div>
  <div class="panel"><div class="panel-title"><div><div class="eyebrow">MAFIA CONTROL ROOM</div><h1 style="margin:0">اتاق فرمان</h1><p class="muted" id="gameModeLabel">گرداننده دستی</p></div><span class="phase" id="phaseBadge">شب ۱</span></div><div id="phaseHeading" class="phase-title">☾ فاز شب</div>
-  <div class="row"><button class="btn" id="togglePhase">شروع روز ←</button><button class="btn soft" id="resetTimer">بازنشانی تایمر</button></div>
+  <div class="row"><button class="btn" id="togglePhase">شروع روز ←</button><button class="btn soft" id="resetTimer">بازنشانی تایمر</button><div class="game-toolbar"><button class="btn soft" id="tvModeToggle">نمایش تلویزیونی</button><button class="btn soft" id="statsJump">آمار و تاریخچه</button></div></div>
  </div>
  <div class="game-layout">
   <div>
@@ -313,7 +381,8 @@ select option{background:#15141a;color:#f5f1e8}
     <p class="muted">سکوت و محرومیت از رأی تا پایان روز بعد اعتبار دارند. کیک، بازیکن را از بازی خارج می‌کند.</p>
     <div id="roster" class="person-list"></div>
    </div>
-   <div class="panel"><h3>رأی‌گیری</h3><p class="muted">بازیکن را انتخاب کن و حذف را ثبت کن.</p><div class="field"><select id="voteTarget"></select></div><div class="row"><button class="btn danger" id="voteEliminate">ثبت حذف با رأی</button></div></div>
+   <div class="panel" id="votingPanel"><div class="panel-title"><h3>رأی‌گیری مرحله‌ای</h3><span class="phase" id="voteCount">۰ رأی ثبت‌شده</span></div><p class="muted">رأی هر بازیکن را جداگانه ثبت کن؛ در پایان، نتیجه و تساوی به‌صورت خودکار بررسی می‌شود.</p><div class="row"><div class="field"><label>رأی‌دهنده</label><select id="voteVoter"></select></div><div class="field"><label>رأی به</label><select id="voteTarget"></select></div></div><div class="row"><button class="btn primary" id="castVote">ثبت رأی</button><button class="btn soft" id="clearVotes">پاک‌کردن رأی‌ها</button><button class="btn danger" id="finalizeVote">اعلام نتیجه و ثبت حذف</button></div><div id="voteTally"></div></div>
+   <div class="panel" id="gameStatsPanel"><div class="panel-title"><h3>آمار زنده بازی</h3><span class="pill" id="statsRound">روز/شب ۱</span></div><div class="stats"><div class="stat"><strong id="aliveStat">۰</strong><span>بازیکن زنده</span></div><div class="stat"><strong id="deadStat">۰</strong><span>حذف‌شده</span></div><div class="stat"><strong id="voteStat">۰</strong><span>رأی ثبت‌شده</span></div><div class="stat"><strong id="eventStat">۰</strong><span>رویداد بازی</span></div></div><h3 style="margin-top:16px">تاریخچه رویدادها</h3><div id="gameHistory"><div class="muted">هنوز رویدادی ثبت نشده است.</div></div></div>
   </div>
  </div>
 </section>
@@ -391,7 +460,7 @@ const presets={
 };
 let selectedScenario='classic', currentRoles=[],customLibrary=[],players=[],assigned=[],revealIndex=0;
 let phase='night',round=1,dead=new Set(),statuses={},speakerIndex=0,talkDuration=40,remaining=40,timerId=null,nightIndex=0,lastNightText='';
-let audioContext=null;
+let voteBallots={},voteHistory=[],gameEvents=[],tvMode=false;
 const teamName=t=>t==='مافیا'?'مافیا':t==='شهروند'?'شهروند':'مستقل';
 function cloneRoles(a){return a.map(r=>({...r,id:'r'+Math.random().toString(36).slice(2,9)}))}
 function countRoles(){return currentRoles.reduce((s,r)=>s+(+r.qty||0),0)}
@@ -511,7 +580,8 @@ $('#revealBtn').onclick=()=>{
  }
 };
 function startGame(){
- phase='night';round=1;dead=new Set();statuses={};speakerIndex=0;talkDuration=Math.max(5,+$('#talkSeconds')?.value||40);remaining=talkDuration;nightIndex=-1;
+ phase='night';round=1;dead=new Set();statuses={};voteBallots={};voteHistory=[];gameEvents=[];tvMode=false;document.body.classList.remove('tv-mode');speakerIndex=0;talkDuration=Math.max(5,+$('#talkSeconds')?.value||40);remaining=talkDuration;nightIndex=-1;
+ logEvent('بازی با سناریوی '+currentBase().title+' آغاز شد.');
  $('#gameModeLabel').textContent='گرداننده دستی';
  buildSpeakerOptions();renderGame();renderNight();show('gameScreen');
  
@@ -529,13 +599,14 @@ function renderGame(){
  $('#rosterCount').textContent=fa(players.length-dead.size)+' زنده از '+fa(players.length);
  $('#roster').innerHTML=players.map((n,i)=>{
   let st=statuses[i]||{},bits=[];if(st.silence)bits.push('سکوت تا پایان این روز');if(st.noVote)bits.push('بدون رأی تا پایان این روز');
-  return `<div class="person ${dead.has(i)?'dead':''}"><div><div class="person-name">${esc(n)}</div><div class="person-sub">بازیکن ${fa(i+1)}</div>${bits.map(x=>`<span class="person-status">${x}</span>`).join('')}</div><div class="person-tools">${dead.has(i)?'<span class="person-sub">خارج از بازی</span>':`<button class="btn small" data-silence="${i}">سکوت</button><button class="btn small" data-novote="${i}">گرفتن رأی</button><button class="btn small danger" data-kick="${i}">کیک</button>`}</div></div>`;
+  return `<div class="person ${dead.has(i)?'dead':''}"><div class="person-main"><div class="avatar">${esc((n.trim()[0]||'؟').toUpperCase())}</div><div><div class="person-name">${esc(n)}</div><div class="person-sub">بازیکن ${fa(i+1)}</div>${bits.map(x=>`<span class="person-status">${x}</span>`).join('')}</div></div><div class="person-tools">${dead.has(i)?'<span class="person-sub">خارج از بازی</span>':`<button class="btn small" data-silence="${i}">سکوت</button><button class="btn small" data-novote="${i}">گرفتن رأی</button><button class="btn small danger" data-kick="${i}">کیک</button>`}</div></div>`;
  }).join('');
  $$('[data-silence]').forEach(b=>b.onclick=()=>{let i=+b.dataset.silence;statuses[i]??={};statuses[i].silence=true;renderGame();toast(players[i]+' تا پایان روز بعد سکوت انضباطی گرفت.')});
  $$('[data-novote]').forEach(b=>b.onclick=()=>{let i=+b.dataset.novote;statuses[i]??={};statuses[i].noVote=true;renderGame();toast(players[i]+' تا پایان روز بعد حق رأی ندارد.')});
  $$('[data-kick]').forEach(b=>b.onclick=()=>{let i=+b.dataset.kick;if(confirm(players[i]+' از بازی خارج شود؟')){dead.add(i);renderGame();buildSpeakerOptions()}});
  let eligible=players.map((n,i)=>({n,i})).filter(x=>!dead.has(x.i)&&!statuses[x.i]?.noVote);
  $('#voteTarget').innerHTML=eligible.map(x=>`<option value="${x.i}">${esc(x.n)}</option>`).join('');enhanceAllSelects();
+ renderVoting();renderGameStats();renderGameHistory();
  $('#timer').textContent=formatTime(remaining);$('#timer').classList.toggle('warning',remaining<=10);
 }
 function formatTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
@@ -568,18 +639,57 @@ $('#nightNext').onclick=()=>{
  if(nightIndex+1>=list.length){nightIndex=list.length;renderNight();lastNightText='پایان فراخوانی نقش‌های شب. همه بخوابند.';toast('فراخوانی نقش‌های شب تمام شد.');return}
  nightIndex++;
  renderNight();
- let current=list[nightIndex];lastNightText=current.night;
+ let current=list[nightIndex];lastNightText=current.night;logEvent('فراخوانی نقش: '+current.name);
  
 };
 $('#nightCloseGuide').onclick=()=>{$('#nightCurrent').classList.add('closed');toast('راهنمای نقش بسته شد؛ با فراخوانی بعدی دوباره نمایش داده می‌شود.')};
 $('#nightReset').onclick=()=>{nightIndex=-1;renderNight();toast('ترتیب فراخوانی شب از ابتدا آماده شد.')};
 $('#togglePhase').onclick=()=>{
  stopTimer();
- if(phase==='night'){phase='day';statuses={};speakerIndex=players.findIndex((_,i)=>!dead.has(i));if(speakerIndex<0)speakerIndex=0;remaining=Math.max(5,+$('#talkSeconds').value||40);buildSpeakerOptions();}
- else{phase='night';round++;nightIndex=-1;renderNight();buildSpeakerOptions();}
+ if(phase==='night'){phase='day';statuses={};speakerIndex=players.findIndex((_,i)=>!dead.has(i));if(speakerIndex<0)speakerIndex=0;remaining=Math.max(5,+$('#talkSeconds').value||40);buildSpeakerOptions();logEvent('روز '+fa(round)+' آغاز شد.');}
+ else{phase='night';round++;nightIndex=-1;renderNight();buildSpeakerOptions();logEvent('شب '+fa(round)+' آغاز شد.');}
  renderGame();
 };
-$('#voteEliminate').onclick=()=>{let i=+$('#voteTarget').value;if(!Number.isInteger(i)||dead.has(i))return toast('بازیکن معتبری انتخاب نشده است.');if(confirm('بازیکن '+players[i]+' حذف شود؟')){dead.add(i);renderGame();buildSpeakerOptions();toast(players[i]+' از بازی حذف شد.')}};
+function logEvent(message){gameEvents.unshift({time:new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}),message});if(gameEvents.length>60)gameEvents.pop();renderGameHistory();renderGameStats();}
+function renderVoting(){
+ const voters=players.map((n,i)=>({n,i})).filter(x=>!dead.has(x.i)&&!statuses[x.i]?.noVote);
+ $('#voteVoter').innerHTML=voters.map(x=>'<option value="'+x.i+'">'+esc(x.n)+'</option>').join('');
+ const targets=players.map((n,i)=>({n,i})).filter(x=>!dead.has(x.i));
+ $('#voteTarget').innerHTML=targets.map(x=>'<option value="'+x.i+'">'+esc(x.n)+'</option>').join('');
+ enhanceAllSelects();
+ const tally={};Object.values(voteBallots).forEach(i=>tally[i]=(tally[i]||0)+1);
+ $('#voteCount').textContent=fa(Object.keys(voteBallots).length)+' رأی ثبت‌شده';
+ $('#voteTally').innerHTML=targets.map(x=>'<div class="vote-line"><span>'+esc(x.n)+'</span><strong>'+fa(tally[x.i]||0)+' رأی</strong></div>').join('')||'<div class="muted">رأی‌دهنده‌ای باقی نمانده است.</div>';
+}
+$('#castVote').onclick=()=>{
+ const voter=+$('#voteVoter').value,target=+$('#voteTarget').value;
+ if(!Number.isInteger(voter)||!Number.isInteger(target)||voter===target||dead.has(voter)||dead.has(target))return toast('رأی‌دهنده و هدف معتبر انتخاب کن.');
+ if(statuses[voter]?.noVote)return toast('این بازیکن حق رأی ندارد.');
+ if(voteBallots[voter]!==undefined&&!confirm('رأی قبلی این بازیکن جایگزین شود؟'))return;
+ voteBallots[voter]=target;logEvent(players[voter]+' رأی خود را ثبت کرد.');renderVoting();
+};
+$('#clearVotes').onclick=()=>{if(!Object.keys(voteBallots).length)return; if(confirm('همه رأی‌های این دور پاک شوند؟')){voteBallots={};renderVoting();logEvent('رأی‌های دور جاری پاک شدند.');}};
+$('#finalizeVote').onclick=()=>{
+ const entries=Object.entries(voteBallots);if(!entries.length)return toast('هنوز رأیی ثبت نشده است.');
+ const tally={};entries.forEach(([v,t])=>tally[t]=(tally[t]||0)+1);
+ const max=Math.max(...Object.values(tally)),leaders=Object.keys(tally).filter(k=>tally[k]===max).map(Number);
+ const record={round,phase,votes:entries.length,tally:{...tally},eliminated:null,tie:leaders.length!==1};
+ if(leaders.length===1){const target=leaders[0];if(!dead.has(target)){dead.add(target);record.eliminated=target;logEvent('با '+fa(max)+' رأی، '+players[target]+' از بازی حذف شد.');toast(players[target]+' از بازی حذف شد.');}}
+ else{logEvent('رأی‌گیری با تساوی پایان یافت؛ کسی حذف نشد.');toast('آرا مساوی شد؛ هیچ بازیکنی حذف نشد.');}
+ voteHistory.unshift(record);voteBallots={};buildSpeakerOptions();renderGame();renderVoting();
+};
+$('#tvModeToggle').onclick=()=>{tvMode=!tvMode;document.body.classList.toggle('tv-mode',tvMode);$('#tvModeToggle').textContent=tvMode?'خروج از نمایش تلویزیونی':'نمایش تلویزیونی';};
+$('#statsJump').onclick=()=>$('#gameStatsPanel').scrollIntoView({behavior:'smooth',block:'start'});
+function renderGameStats(){
+ if(!$('#aliveStat'))return;
+ $('#aliveStat').textContent=fa(players.length-dead.size);$('#deadStat').textContent=fa(dead.size);
+ $('#voteStat').textContent=fa(Object.keys(voteBallots).length);$('#eventStat').textContent=fa(gameEvents.length);
+ $('#statsRound').textContent=(phase==='night'?'شب ':'روز ')+fa(round);
+}
+function renderGameHistory(){
+ const el=$('#gameHistory');if(!el)return;
+ el.innerHTML=gameEvents.length?gameEvents.map(e=>'<div class="history-line"><span class="muted">'+e.time+'</span> · '+esc(e.message)+'</div>').join(''):'<div class="muted">هنوز رویدادی ثبت نشده است.</div>';
+}
 $('#playerCount').addEventListener('change',()=>{let n=parseInt($('#playerCount').value,10);if(n!==countRoles())toast('برای شروع، تعداد کارت‌ها را هم به همین تعداد تنظیم کن.')});
 
 // منوی سفارشی برای تمام selectها؛ گزینه‌های پویا نیز در فراخوانی مجدد تازه‌سازی می‌شوند.
