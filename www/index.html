@@ -162,7 +162,10 @@ select option{background:#15141a;color:#f5f1e8}
 .secret-back span{font-size:9px;letter-spacing:2px;color:#817968}
 
 
-#appSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#242019 0%,#11100f 42%,#070707 100%);color:#f4ead7;transition:opacity .8s ease,visibility .8s ease}
+#appSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#080706;color:#f4ead7;transition:opacity .8s ease,visibility .8s ease}
+#appSplash .splash-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;object-fit:cover}
+#appSplash:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,5,5,.25) 0%,rgba(5,5,5,.55) 44%,rgba(5,5,5,.88) 100%),linear-gradient(90deg,rgba(0,0,0,.4),transparent 45%,rgba(0,0,0,.4));pointer-events:none}
+#appSplash:after{content:'';position:absolute;inset:14px;z-index:1;border:1px solid #c9aa6840;pointer-events:none}
 #appSplash:before,#appSplash:after{content:"";position:absolute;width:min(86vw,520px);height:min(86vw,520px);border:1px solid #b89a5c35;border-radius:50%;box-shadow:0 0 70px #c4a15a12,inset 0 0 70px #c4a15a0c;animation:splashPulse 5s ease-in-out infinite}
 #appSplash:after{width:min(68vw,410px);height:min(68vw,410px);border-style:dashed;animation:splashSpin 45s linear infinite}
 #appSplash .splash-content{position:relative;z-index:1;text-align:center;padding:30px 24px;max-width:440px;width:100%}
@@ -183,6 +186,45 @@ select option{background:#15141a;color:#f5f1e8}
 </head>
 <body>
 <div id="appSplash" role="dialog" aria-label="ورود به مافیا مستر">
+ <svg class="splash-art" viewBox="0 0 720 1280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+   <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#292019"/><stop offset="1" stop-color="#080706"/></linearGradient>
+   <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#292725"/><stop offset=".5" stop-color="#090909"/><stop offset="1" stop-color="#171311"/></linearGradient>
+   <radialGradient id="lamp"><stop stop-color="#e6b66b" stop-opacity=".85"/><stop offset="1" stop-color="#a66c2d" stop-opacity="0"/></radialGradient>
+   <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#b8875d"/><stop offset="1" stop-color="#51372b"/></linearGradient>
+   <filter id="blur"><feGaussianBlur stdDeviation="26"/></filter>
+  </defs>
+  <rect width="720" height="1280" fill="url(#wood)"/>
+  <g opacity=".32" stroke="#a57b45" stroke-width="3"><path d="M40 0v500M90 0v470M140 0v450M580 0v470M630 0v500M680 0v470"/></g>
+  <ellipse cx="145" cy="320" rx="190" ry="240" fill="url(#lamp)" filter="url(#blur)"/>
+  <path d="M0 340h220l-40 28H40z" fill="#171310"/><path d="M30 365h155l-25 16H55z" fill="#9c713e"/><path d="M50 380v100M165 380v100" stroke="#8e683c" stroke-width="9"/>
+  <rect x="475" y="115" width="190" height="270" rx="5" fill="#120f0d" stroke="#927044" stroke-width="9"/>
+  <path d="M495 350V150h150v200z" fill="#26201a"/><path d="M505 330l55-95 40 45 45-70v120z" fill="#5b4938" opacity=".8"/>
+  <path d="M515 145v200M560 145v200M605 145v200" stroke="#ad8957" stroke-width="3" opacity=".5"/>
+  <path d="M110 620q-10-220 250-250 260 30 250 250v260H110z" fill="#151311" stroke="#423326" stroke-width="12"/>
+  <path d="M165 700q0-200 195-230 195 30 195 230v210H165z" fill="#211b16"/>
+  <path d="M258 400q22-95 102-96 82 0 104 96l-15 175H272z" fill="url(#skin)"/>
+  <path d="M270 414q18-120 90-125 77 5 93 125l-22 60H292z" fill="#29221d"/>
+  <path d="M278 465q80 35 164 0l-22 100q-60 55-120 0z" fill="url(#skin)"/>
+  <path d="M265 422q25-85 95-83 70-2 102 83l-12-55q-35-75-90-75-64 0-91 74z" fill="#24201c"/>
+  <path d="M300 440q22-12 44 0M370 440q22-12 44 0" stroke="#17110e" stroke-width="9" stroke-linecap="round"/>
+  <path d="M330 465q28 16 55 0" stroke="#241712" stroke-width="7" fill="none"/>
+  <path d="M349 460l-12 32 22 4" stroke="#503528" stroke-width="5" fill="none"/>
+  <path d="M295 555q80 45 150 0l110 90 60 345H105l55-345z" fill="url(#coat)" stroke="#3b3028" stroke-width="6"/>
+  <path d="M350 565l25 0 30 130-45 95-45-95z" fill="#e0d4c2"/>
+  <path d="M370 575l42 140-38 100-37-100z" fill="#171313"/>
+  <path d="M370 585l17 30-18 25-18-25zM387 640l-18 26-18-26" fill="none" stroke="#b18a55" stroke-width="5"/>
+  <path d="M260 735q75 55 150 0l70 80-120 100-125-100z" fill="#121111"/>
+  <path d="M270 850q80-45 160 0l-25 55q-58 35-110 0z" fill="#b8875d"/>
+  <path d="M280 875q45-30 80 0M355 875q45-30 80 0" stroke="#51372b" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path d="M0 1010q360-70 720 0v270H0z" fill="#100d0b" stroke="#5d452e" stroke-width="8"/>
+  <path d="M0 1035q360-60 720 0" stroke="#a47b49" stroke-width="5" opacity=".65"/>
+  <ellipse cx="160" cy="1095" rx="62" ry="16" fill="#1d1712" stroke="#a47b49" stroke-width="4"/>
+  <path d="M115 1090v65q45 25 90 0v-65" fill="#4a3324" opacity=".7" stroke="#b08b5c" stroke-width="4"/>
+  <path d="M535 1020q70-35 125 15l-15 30H520z" fill="#080808" stroke="#4d3a28" stroke-width="4"/>
+  <path d="M535 1060q50 15 105-5" stroke="#a57b45" stroke-width="3"/>
+  <rect width="720" height="1280" fill="#090706" opacity=".22"/>
+ </svg>
  <div class="splash-content">
   <div class="splash-mark">♠</div>
   <div class="splash-kicker">THE CITY NEVER SLEEPS</div>
