@@ -44,8 +44,11 @@ jobs:
         run: npx cap sync android
       - name: Install Mafia Master launcher icon
         run: |
-          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
-          cp resources/android/ic_launcher_foreground.xml android/app/src/main/res/drawable/ic_launcher_foreground.xml
+          RES=android/app/src/main/res
+          # Remove the starter Capacitor icons so they cannot override our app icon.
+          find "$RES" -maxdepth 1 -type d -name 'mipmap-*' ! -name 'mipmap-anydpi' ! -name 'mipmap-anydpi-v26' -exec rm -rf {} +
+          mkdir -p "$RES/drawable" "$RES/mipmap-anydpi" "$RES/mipmap-anydpi-v26" "$RES/values"
+          cp resources/android/ic_launcher_foreground.xml "$RES/drawable/ic_launcher_foreground.xml"
           cp resources/android/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           cp resources/android/ic_launcher_round.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           cp resources/android/colors.xml android/app/src/main/res/values/ic_launcher_background.xml
