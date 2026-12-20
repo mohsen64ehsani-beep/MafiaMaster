@@ -47,3 +47,5 @@ jobs:
         with:
           name: MafiaMaster-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+# Rebuild after the Mafia Master JavaScript entry fixes.
