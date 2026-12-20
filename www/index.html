@@ -326,7 +326,7 @@ select option{background:#15141a;color:#f5f1e8}
 <script>
 const splash=document.getElementById('appSplash');
 document.getElementById('splashEnter').addEventListener('click',()=>{splash.classList.add('is-hidden');try{sessionStorage.setItem('mm-entered','1')}catch(e){}});
-const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const fa=n=>Number(n).toLocaleString('fa-IR');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ROLE=(name,team,icon,desc,night='',order=0)=>({id:'r'+Math.random().toString(36).slice(2,9),name,team,icon,desc,night,order,qty:1,custom:false});
