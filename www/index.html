@@ -346,7 +346,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#47351b55,transparent 42%),r
  <div class="panel">
   <div class="panel-title"><div><h2>آماده‌سازی میز بازی</h2><p class="muted" id="scenarioDesc">ترکیب پایه سناریوی کلاسیک بارگذاری شده است.</p></div><span class="phase" id="baseCountLabel">ترکیب پایه: ۱۰ نفر</span></div>
   <div class="row">
-   <div class="field" style="max-width:260px"><label for="playerCount">تعداد کل بازیکنان (بدون سقف ثابت)</label><input id="playerCount" type="number" min="1" step="1" value="10"></div>
+   <div class="field" style="max-width:260px"><label for="playerCount">تعداد کل بازیکنان (بدون سقف ثابت)</label><input id="playerCount" type="number" min="10" step="1" value="10"></div>
    <button class="btn soft" id="loadBase">بازنشانی ترکیب اصلی</button>
   </div>
   <div class="stats">
@@ -356,7 +356,7 @@ body{background:radial-gradient(ellipse at 50% -18%,#47351b55,transparent 42%),r
    <div class="stat"><strong id="indStat">۰</strong><span>کارت مستقل</span></div>
   </div>
   <div class="section-head"><h3>کارت‌های این بازی</h3><div class="actions"><button class="btn small" id="addCardBtn">＋ اضافه کردن کارت بازی</button><button class="btn small soft" id="libraryBtn">کتابخانه کارت‌های من</button></div></div>
-  <p class="muted">کارت‌های اصلی سناریو از پیش آماده‌اند. کارت‌های اضافه‌شده در این بخش فقط به ترکیب همین بازی اضافه می‌شوند؛ برای استفاده مجدد می‌توانی آن‌ها را در کتابخانه ذخیره کنی.</p>
+  <p class="muted">کارت‌های پیش‌فرض هر دو سناریو از ابتدا در کتابخانه هستند. هر کارت جدید یا ویرایش‌شده نیز به‌صورت خودکار در کتابخانه ذخیره می‌شود؛ افزودن کارت از کتابخانه، یک کپی مستقل برای همین سناریو می‌سازد.</p>
   <div id="roleList" class="role-list"></div>
   <div class="notice">تعداد بازیکنان باید دقیقاً با مجموع کارت‌های نقش برابر باشد. برای افزایش نفرات، تعداد کارت‌های دلخواه را اضافه کن؛ هیچ سقف ۱۵ نفره‌ای وجود ندارد.</div>
   <div class="section-head"><h3>گرداننده بازی</h3></div>
@@ -471,7 +471,30 @@ let selectedScenario='classic', currentRoles=[],customLibrary=[],players=[],play
 let phase='night',round=1,dead=new Set(),statuses={},speakerIndex=0,talkDuration=40,remaining=40,timerId=null,nightIndex=0,lastNightText='';
 let voteBallots={},voteHistory=[],gameEvents=[],tvMode=false;\nlet voteStage='nomination',defenseCandidates=[],pendingTieCandidates=[];
 const teamName=t=>t==='مافیا'?'مافیا':t==='شهروند'?'شهروند':'مستقل';
-function cloneRoles(a){return a.map(r=>({...r,id:'r'+Math.random().toString(36).slice(2,9)}))}
+function cloneRoles(a){return a.map(r=>({...r,id:'r'+Math.random().toString(36).slice(2,9),libraryId:r.libraryId||libraryIdFor(r)}))}
+function libraryIdFor(r){return 'lib-'+(r.sourceScenario||selectedScenario)+'-'+String(r.name||'card').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g,'-')}
+function seedRoleLibrary(){
+ const byId=new Map(customLibrary.map(x=>[x.id,x]));
+ roleLibraryCatalog.forEach(template=>{const id=libraryIdFor(template);if(!byId.has(id))byId.set(id,{...template,id,libraryId:id,custom:false,qty:1});});
+ customLibrary=[...byId.values()];localStorage.setItem('mm_library',JSON.stringify(customLibrary));
+}
+function buildSuggestedRoles(scenarioId,count){
+ const roles=cloneRoles(presets[scenarioId].roles),find=name=>roles.find(r=>r.name===name);
+ if(scenarioId==='classic'){
+  const mafiaTarget=Math.max(3,Math.round(count/3)),mafia=find('مافیای ساده'),citizens=find('شهروند ساده');
+  if(mafia)mafia.qty=mafiaTarget-1;if(citizens)citizens.qty=count-mafiaTarget-2;
+ }else{
+  const mafiaTarget=Math.max(5,Math.round(count/3)),mafia=find('مافیای ساده'),citizens=find('شهروند ساده');
+  if(mafia)mafia.qty=1+(mafiaTarget-5);if(citizens)citizens.qty=count-mafiaTarget-9;
+ }
+ return roles.filter(r=>r.qty>0);
+}
+function applySuggestedComposition(count,notify=true){
+ const min=presets[selectedScenario].minPlayers;
+ if(!Number.isInteger(count)||count<min){$('#playerCount').value=countRoles();return toast('حداقل تعداد بازیکن برای این سناریو '+fa(min)+' نفر است.')}
+ currentRoles=buildSuggestedRoles(selectedScenario,count);refreshCounts();renderRoles();
+ if(notify)toast('ترکیب پیشنهادی '+fa(count)+' نفره بارگذاری شد؛ نقش‌ها قابل ویرایش‌اند.');
+}
 function countRoles(){return currentRoles.reduce((s,r)=>s+(+r.qty||0),0)}
 function teamCounts(){let x={mafia:0,city:0,ind:0};currentRoles.forEach(r=>{let k=r.team==='مافیا'?'mafia':r.team==='شهروند'?'city':'ind';x[k]+=+r.qty||0});return x}
 function toast(t){let e=$('#toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hidden'),2600)}
@@ -499,13 +522,15 @@ function renderRoles(){
  $$('[data-edit]').forEach(b=>b.onclick=()=>openCardModal(currentRoles.find(x=>x.id===b.dataset.edit)));
 }
 function chooseScenario(id){
+ if(!presets[id])return;
  selectedScenario=id;$$('.scenario').forEach(b=>b.classList.toggle('active',b.dataset.s===id));
- currentRoles=cloneRoles(presets[id].roles);$('#scenarioDesc').textContent=presets[id].desc;$('#playerCount').value=countRoles();refreshCounts();renderRoles();
+ const base=presets[id];$('#scenarioDesc').textContent=base.desc;$('#playerCount').min=base.minPlayers;
+ $('#playerCount').value=base.minPlayers;currentRoles=buildSuggestedRoles(id,base.minPlayers);refreshCounts();renderRoles();
 }
 function openCardModal(role=null){
  const editing=!!role;
  $('#modalHost').innerHTML=`<div class="modal-back" id="modalBack"><div class="modal"><div class="modal-head"><h2>${editing?'ویرایش کارت نقش':'افزودن کارت سفارشی'}</h2><button class="btn small" id="closeModal">✕</button></div>
- <p class="muted">این کارت به ترکیب همین بازی اضافه می‌شود. ذخیره در کتابخانه اختیاری است.</p>
+ <p class="muted">این کارت فقط در ترکیب سناریوی فعلی ویرایش می‌شود؛ نسخه کتابخانه‌ای آن جداگانه ذخیره می‌ماند.</p>
  <div class="row"><div class="field"><label>نام کارت</label><input id="cardName" maxlength="50" placeholder="مثلاً دکتر لکتر" value="${esc(role?.name||'')}"></div><div class="field" style="max-width:130px"><label>نماد کارت</label><input id="cardIcon" maxlength="4" value="${esc(role?.icon||'♟')}"></div></div>
  <div class="row"><div class="field"><label>تیم</label><select id="cardTeam"><option ${role?.team==='مافیا'?'selected':''}>مافیا</option><option ${role?.team==='شهروند'?'selected':''}>شهروند</option><option ${role?.team==='مستقل'?'selected':''}>مستقل</option></select></div><div class="field"><label>تعداد این کارت</label><input id="cardQty" type="number" min="1" value="${role?.qty||1}"></div></div>
  <div class="field" style="margin-top:12px"><label>توضیحات و قابلیت نقش</label><textarea id="cardDesc" placeholder="قابلیت‌ها، محدودیت‌ها و شرایط برد...">${esc(role?.desc||'')}</textarea></div>
@@ -521,14 +546,16 @@ function openCardModal(role=null){
  $('#saveCard').onclick=()=>{
   let name=$('#cardName').value.trim(),qty=parseInt($('#cardQty').value,10);
   if(!name)return toast('نام کارت را وارد کن.');if(!Number.isInteger(qty)||qty<1)return toast('تعداد کارت باید حداقل یک باشد.');
-  let obj={id:role?.id||'c'+Math.random().toString(36).slice(2,9),name,icon:$('#cardIcon').value.trim()||'♟',team:$('#cardTeam').value,qty,desc:$('#cardDesc').value.trim(),night:$('#cardNight').value.trim(),order:Math.max(0,+$('#cardOrder').value||0),custom:role?!!role.custom:true};
+  const sourceScenario=role?.sourceScenario||selectedScenario,libraryId=role?.libraryId||libraryIdFor({name,sourceScenario});
+  let obj={id:role?.id||'c'+Math.random().toString(36).slice(2,9),libraryId,sourceScenario,name,icon:$('#cardIcon').value.trim()||'♟',team:$('#cardTeam').value,qty,desc:$('#cardDesc').value.trim(),night:$('#cardNight').value.trim(),order:Math.max(0,+$('#cardOrder').value||0),custom:role?!!role.custom:true};
   if(editing)currentRoles=currentRoles.map(x=>x.id===role.id?obj:x);else currentRoles.push(obj);
-  if($('#saveLibrary').checked){customLibrary=customLibrary.filter(x=>x.name!==obj.name);customLibrary.push({...obj,id:'lib'+Math.random().toString(36).slice(2,8)});localStorage.setItem('mm_library',JSON.stringify(customLibrary))}
-  close();refreshCounts();renderRoles();toast(editing?'کارت ویرایش شد.':'کارت به ترکیب همین بازی اضافه شد.');
+  customLibrary=customLibrary.filter(x=>x.id!==libraryId);customLibrary.push({...obj,id:libraryId,libraryId,qty:1});
+  localStorage.setItem('mm_library',JSON.stringify(customLibrary));
+  close();refreshCounts();renderRoles();toast(editing?'کارت و نسخه کتابخانه‌ای آن به‌روزرسانی شد.':'کارت به بازی و کتابخانه اضافه شد.');
  };
 }
 function openLibrary(){
- $('#modalHost').innerHTML=`<div class="modal-back" id="modalBack"><div class="modal"><div class="modal-head"><h2>کتابخانه کارت‌های من</h2><button class="btn small" id="closeModal">✕</button></div><p class="muted">کارت‌های ذخیره‌شده را به ترکیب فعلی اضافه کن.</p><div id="libraryItems"></div></div></div>`;
+ $('#modalHost').innerHTML=`<div class="modal-back" id="modalBack"><div class="modal"><div class="modal-head"><h2>کتابخانه کارت‌های من</h2><button class="btn small" id="closeModal">✕</button></div><p class="muted">کارت‌های پیش‌فرض و سفارشی هر دو سناریو اینجا هستند. افزودن هر کارت به بازی، یک نسخه مستقل در سناریوی فعلی می‌سازد.</p><div id="libraryItems"></div></div></div>`;
  const close=()=>$('#modalHost').innerHTML='';$('#closeModal').onclick=close;$('#modalBack').onclick=e=>{if(e.target.id==='modalBack')close()};
  let list=$('#libraryItems');if(!customLibrary.length){list.innerHTML='<div class="notice">هنوز کارتی در کتابخانه ذخیره نشده است.</div>';return}
  list.innerHTML=customLibrary.map(r=>`<div class="role-row" style="margin:8px 0"><div class="role-meta"><div class="role-icon">${esc(r.icon)}</div><div><div class="role-name">${esc(r.name)}</div><div class="role-sub">${esc(r.team)}</div></div></div><button class="btn small primary" data-use="${r.id}">افزودن به بازی</button></div>`).join('');
@@ -540,11 +567,16 @@ function saveAll(){
 }
 function loadSaved(){
  try{customLibrary=JSON.parse(localStorage.getItem('mm_library')||'[]')}catch(e){customLibrary=[]}
- try{let d=JSON.parse(localStorage.getItem('mm_saved_setup')||'null');if(d&&presets[d.scenario]){selectedScenario=d.scenario;currentRoles=d.roles||cloneRoles(presets[d.scenario].roles);$('#scenarioDesc').textContent=presets[d.scenario].desc;$('#playerCount').value=d.playerCount||d.roles.reduce((s,r)=>s+(+r.qty||0),0);$$('.scenario').forEach(b=>b.classList.toggle('active',b.dataset.s===selectedScenario));}else chooseScenario('classic')}catch(e){chooseScenario('classic')}
+ seedRoleLibrary();
+ try{let d=JSON.parse(localStorage.getItem('mm_saved_setup')||'null');if(d&&presets[d.scenario]){
+  selectedScenario=d.scenario;currentRoles=(d.roles||buildSuggestedRoles(d.scenario,d.playerCount||presets[d.scenario].minPlayers)).map(r=>({...r,libraryId:r.libraryId||libraryIdFor(r)}));
+  $('#scenarioDesc').textContent=presets[d.scenario].desc;$('#playerCount').min=presets[d.scenario].minPlayers;$('#playerCount').value=d.playerCount||countRoles();
+  $$('.scenario').forEach(b=>b.classList.toggle('active',b.dataset.s===selectedScenario));
+ }else chooseScenario('classic')}catch(e){chooseScenario('classic')}
  refreshCounts();renderRoles();
 }
 $$('.scenario').forEach(b=>b.onclick=()=>chooseScenario(b.dataset.s));
-$('#loadBase').onclick=()=>{if(confirm('ترکیب فعلی پاک و ترکیب اصلی سناریو بارگذاری شود؟')){currentRoles=cloneRoles(presets[selectedScenario].roles);$('#playerCount').value=countRoles();refreshCounts();renderRoles();toast('ترکیب اصلی بارگذاری شد.')}};
+$('#loadBase').onclick=()=>{if(confirm('ترکیب فعلی پاک و ترکیب پیشنهادی پیش‌فرض همین سناریو بارگذاری شود؟')){const n=presets[selectedScenario].minPlayers;$('#playerCount').value=n;applySuggestedComposition(n);}};
 $('#addCardBtn').onclick=()=>openCardModal();$('#libraryBtn').onclick=openLibrary;$('#saveAll').onclick=saveAll;
 $('#continuePlayers').onclick=()=>{
  let n=parseInt($('#playerCount').value,10),sum=countRoles();
@@ -760,7 +792,7 @@ function renderGameStats(){
  $('#statsRound').textContent=(phase==='night'?'شب ':'روز ')+fa(round);
 }
 function renderGameHistory(){}
-$('#playerCount').addEventListener('change',()=>{let n=parseInt($('#playerCount').value,10);if(n!==countRoles())toast('برای شروع، تعداد کارت‌ها را هم به همین تعداد تنظیم کن.')});
+$('#playerCount').addEventListener('change',()=>{const n=parseInt($('#playerCount').value,10);if(!Number.isInteger(n)||n<presets[selectedScenario].minPlayers){$('#playerCount').value=countRoles();return toast('حداقل تعداد بازیکنان این سناریو '+fa(presets[selectedScenario].minPlayers)+' نفر است.')}if(n!==countRoles()){if(confirm('ترکیب نقش‌ها به‌صورت خودکار برای '+fa(n)+' بازیکن بازچینی شود؟ تغییرات دستی فعلی جایگزین می‌شوند.'))applySuggestedComposition(n);else $('#playerCount').value=countRoles();}});
 
 // منوی سفارشی برای تمام selectها؛ گزینه‌های پویا نیز در فراخوانی مجدد تازه‌سازی می‌شوند.
 function enhanceAllSelects(root=document){
