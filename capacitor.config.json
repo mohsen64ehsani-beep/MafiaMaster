@@ -1,9 +1,0 @@
-{
-  "appId": "com.mafiamaster.game.v2",
-  "appName": "Mafia Master",
-  "webDir": "www",
-  "bundledWebRuntime": false,
-  "server": {
-    "androidScheme": "https"
-  }
-}
